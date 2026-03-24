@@ -35,5 +35,8 @@ export default defineConfig({
     environment: 'node',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
+    environmentMatchGlobs: [
+      ['tests/navigation.test.tsx', 'jsdom'],
+    ],
   },
 });
