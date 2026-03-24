@@ -1,4 +1,4 @@
-Build a mobile-first prototype app for the C.H.E.C.K.-I.N. method.
+Build a mobile-first prototype OF AN app for the C.H.E.C.K.-I.N. method.
 
 The app is a private self-tracking habit companion. It teaches the method from scratch, reminds the user to do it, lets the user very easily log that they did it, asks once per day about overall contentment and when they last did the process, shows their history on a calendar, and prominently encourages them to watch a comforting teaching video from Simone.
 
