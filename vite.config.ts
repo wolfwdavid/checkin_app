@@ -38,6 +38,7 @@ export default defineConfig({
     environmentMatchGlobs: [
       ['tests/navigation.test.tsx', 'jsdom'],
       ['tests/video-card.test.tsx', 'jsdom'],
+      ['tests/onboarding-flow.test.tsx', 'jsdom'],
     ],
   },
 });

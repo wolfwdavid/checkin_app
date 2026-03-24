@@ -6,6 +6,7 @@ import { CalendarPlaceholder } from '../screens/CalendarPlaceholder';
 import { LearnPlaceholder } from '../screens/LearnPlaceholder';
 import { SettingsPlaceholder } from '../screens/SettingsPlaceholder';
 import { useHasCompletedOnboarding } from '../hooks/useOnboardingGate';
+import { OnboardingFlow } from '../screens/onboarding/OnboardingFlow';
 
 function OnboardingGate({ children }: { children: React.ReactNode }) {
   const { isLoading, hasCompleted } = useHasCompletedOnboarding();
@@ -14,19 +15,11 @@ function OnboardingGate({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-function OnboardingPlaceholder() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-soft-paper font-body text-ink-slate">
-      Onboarding Flow (Plan 02)
-    </div>
-  );
-}
-
 export function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/onboarding" element={<OnboardingPlaceholder />} />
+        <Route path="/onboarding" element={<OnboardingFlow />} />
         <Route
           element={
             <OnboardingGate>
