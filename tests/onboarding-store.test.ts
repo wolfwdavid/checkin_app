@@ -1,17 +1,19 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-// Mock Dexie database
-const mockBulkPut = vi.fn().mockResolvedValue(undefined);
+// Mock Dexie database - factory must not reference external variables
 vi.mock('../src/db/database', () => ({
   db: {
     preferences: {
-      bulkPut: mockBulkPut,
+      bulkPut: vi.fn().mockResolvedValue(undefined),
     },
   },
 }));
 
 import { useOnboardingStore, ONBOARDING_DEFAULTS } from '../src/stores/onboarding-store';
+import { db } from '../src/db/database';
+
+const mockBulkPut = db.preferences.bulkPut as ReturnType<typeof vi.fn>;
 
 describe('onboarding-store', () => {
   beforeEach(() => {

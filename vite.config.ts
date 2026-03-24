@@ -37,6 +37,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     environmentMatchGlobs: [
       ['tests/navigation.test.tsx', 'jsdom'],
+      ['tests/video-card.test.tsx', 'jsdom'],
     ],
   },
 });
