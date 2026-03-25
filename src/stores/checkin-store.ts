@@ -18,7 +18,7 @@ export const useCheckInStore = create<CheckInSessionState>((set) => ({
   responses: new Map(),
   next: () =>
     set((s) => ({
-      currentStep: Math.min(6, s.currentStep + 1),
+      currentStep: s.currentStep + 1,
       direction: 1,
     })),
   back: () =>
