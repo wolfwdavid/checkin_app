@@ -39,6 +39,12 @@ export default defineConfig({
       ['tests/navigation.test.tsx', 'jsdom'],
       ['tests/video-card.test.tsx', 'jsdom'],
       ['tests/onboarding-flow.test.tsx', 'jsdom'],
+      ['tests/home-screen.test.tsx', 'jsdom'],
+      ['tests/checkin-store.test.ts', 'jsdom'],
+      ['tests/checkin-data.test.ts', 'jsdom'],
+      ['tests/guided-step.test.tsx', 'jsdom'],
+      ['tests/step-overview.test.tsx', 'jsdom'],
+      ['tests/completion-screen.test.tsx', 'jsdom'],
     ],
   },
 });

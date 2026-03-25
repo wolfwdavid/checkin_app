@@ -18,6 +18,9 @@ export interface ContentmentLog {
   id?: number;
   date: string;
   level: number;
+  focus?: number;
+  stress?: number;
+  mood?: number;
   note?: string;
   word?: string;
   recordedAt: string;
@@ -53,6 +56,19 @@ export class CheckInDB extends Dexie {
       contentmentLogs: '++id, date, recordedAt',
       dailyPrompts: '++id, date, respondedAt',
       preferences: 'key',
+    });
+
+    this.version(2).stores({
+      checkIns: '++id, date, type, completedAt',
+      contentmentLogs: '++id, date, recordedAt',
+      dailyPrompts: '++id, date, respondedAt',
+      preferences: 'key',
+    }).upgrade((tx) => {
+      return tx.table('contentmentLogs').toCollection().modify((log) => {
+        if (log.focus === undefined) log.focus = null;
+        if (log.stress === undefined) log.stress = null;
+        if (log.mood === undefined) log.mood = null;
+      });
     });
   }
 }
