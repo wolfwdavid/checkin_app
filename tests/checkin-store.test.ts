@@ -29,10 +29,10 @@ describe('checkin-store', () => {
     expect(useCheckInStore.getState().currentStep).toBe(0);
   });
 
-  it('next() does not exceed 6', () => {
+  it('next() advances past step 6 for completion flow', () => {
     useCheckInStore.setState({ currentStep: 6 });
     useCheckInStore.getState().next();
-    expect(useCheckInStore.getState().currentStep).toBe(6);
+    expect(useCheckInStore.getState().currentStep).toBe(7);
   });
 
   it('setResponse() stores a StepResponse by stepId', () => {
