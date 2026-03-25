@@ -4,6 +4,9 @@ import { HomeScreen } from '../screens/HomeScreen';
 import { CheckInScreen } from '../screens/checkin/CheckInScreen';
 import { StepOverview } from '../screens/checkin/StepOverview';
 import { GuidedFlow } from '../screens/checkin/GuidedFlow';
+import { CompletionScreen } from '../screens/checkin/CompletionScreen';
+import { ContentmentTapScreen } from '../screens/checkin/ContentmentTapScreen';
+import { ContentmentConfirm } from '../screens/checkin/ContentmentConfirm';
 import { CalendarPlaceholder } from '../screens/CalendarPlaceholder';
 import { LearnPlaceholder } from '../screens/LearnPlaceholder';
 import { SettingsPlaceholder } from '../screens/SettingsPlaceholder';
@@ -33,6 +36,9 @@ export function AppRouter() {
           <Route path="checkin" element={<CheckInScreen />}>
             <Route index element={<StepOverview />} />
             <Route path="guided" element={<GuidedFlow />} />
+            <Route path="complete" element={<CompletionScreen />} />
+            <Route path="reflect" element={<ContentmentTapScreen />} />
+            <Route path="confirm" element={<ContentmentConfirm />} />
           </Route>
           <Route path="calendar" element={<CalendarPlaceholder />} />
           <Route path="learn" element={<LearnPlaceholder />} />
