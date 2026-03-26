@@ -55,6 +55,7 @@ export default defineConfig({
       ['tests/notifications.test.ts', 'jsdom'],
       ['tests/learn-screen.test.tsx', 'jsdom'],
       ['tests/settings-screen.test.tsx', 'jsdom'],
+      ['tests/data-management.test.tsx', 'jsdom'],
     ],
   },
 });

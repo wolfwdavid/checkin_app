@@ -4,6 +4,7 @@ import { LoggingPreferences } from '../components/settings/LoggingPreferences';
 import { HomeScreenSettings } from '../components/settings/HomeScreenSettings';
 import { PrivacySection } from '../components/settings/PrivacySection';
 import { AboutSection } from '../components/settings/AboutSection';
+import { DataManagement } from '../components/settings/DataManagement';
 
 export function SettingsScreen() {
   return (
@@ -26,7 +27,9 @@ export function SettingsScreen() {
         <PrivacySection />
       </SettingsSection>
 
-      {/* DataManagement added in Plan 03 */}
+      <SettingsSection title="Your data">
+        <DataManagement />
+      </SettingsSection>
 
       <SettingsSection title="About">
         <AboutSection />

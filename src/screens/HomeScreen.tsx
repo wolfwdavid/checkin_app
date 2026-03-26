@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { BookOpen } from 'lucide-react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useTodayContentment, useLastCheckIn, useWeekActivity, useTodayPromptStatus } from '../hooks/useCheckInData';
 import { saveQuickLog } from '../lib/checkin-persistence';
 import { fireBalloons } from '../lib/celebration';
@@ -13,6 +14,7 @@ import { ActivityStrip } from '../components/checkin/ActivityStrip';
 import { DailyPromptModal } from '../components/daily-prompt/DailyPromptModal';
 import { SkippedBanner } from '../components/daily-prompt/SkippedBanner';
 import { useDailyPromptStore } from '../stores/daily-prompt-store';
+import { db } from '../db/database';
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -29,6 +31,11 @@ export function HomeScreen() {
   const weekActivity = useWeekActivity();
   const promptStatus = useTodayPromptStatus();
   const { isOpen, open, skippedToday } = useDailyPromptStore();
+
+  const showVideoPref = useLiveQuery(() => db.preferences.get('showVideoOnHome'));
+  const showRefresherPref = useLiveQuery(() => db.preferences.get('showRefresherOnHome'));
+  const showVideo = (showVideoPref?.value as boolean) ?? true;
+  const showRefresher = (showRefresherPref?.value as boolean) ?? true;
 
   const [showCelebration, setShowCelebration] = useState(false);
   const [quote, setQuote] = useState<WisdomQuote | null>(null);
@@ -108,28 +115,32 @@ export function HomeScreen() {
       <ActivityStrip checkIns={weekActivity} />
 
       {/* Refresher Card (HOME-06) */}
-      <button
-        onClick={() => navigate('/learn')}
-        className="flex w-full items-center gap-3 rounded-card bg-white p-4 text-left shadow-card"
-      >
-        <BookOpen size={20} className="shrink-0 text-harbor-blue" />
-        <div>
-          <p className="font-heading text-sm text-harbor-blue">
-            Need a refresher?
-          </p>
-          <p className="mt-0.5 text-xs text-muted-slate">
-            Review the 7-step method
-          </p>
-        </div>
-      </button>
+      {showRefresher && (
+        <button
+          onClick={() => navigate('/learn')}
+          className="flex w-full items-center gap-3 rounded-card bg-white p-4 text-left shadow-card"
+        >
+          <BookOpen size={20} className="shrink-0 text-harbor-blue" />
+          <div>
+            <p className="font-heading text-sm text-harbor-blue">
+              Need a refresher?
+            </p>
+            <p className="mt-0.5 text-xs text-muted-slate">
+              Review the 7-step method
+            </p>
+          </div>
+        </button>
+      )}
 
       {/* Video Link (HOME-07, D-03) */}
-      <VideoCard
-        variant="card"
-        videoId={TEACHING_VIDEO_ID}
-        title={TEACHING_VIDEO_TITLE}
-        duration={TEACHING_VIDEO_DURATION}
-      />
+      {showVideo && (
+        <VideoCard
+          variant="card"
+          videoId={TEACHING_VIDEO_ID}
+          title={TEACHING_VIDEO_TITLE}
+          duration={TEACHING_VIDEO_DURATION}
+        />
+      )}
 
       {/* Quick-log celebration overlay (D-18) */}
       {showCelebration && quote && (
