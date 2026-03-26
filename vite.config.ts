@@ -45,6 +45,11 @@ export default defineConfig({
       ['tests/guided-step.test.tsx', 'jsdom'],
       ['tests/step-overview.test.tsx', 'jsdom'],
       ['tests/completion-screen.test.tsx', 'jsdom'],
+      ['tests/calendar-grid.test.ts', 'jsdom'],
+      ['tests/calendar-screen.test.tsx', 'jsdom'],
+      ['tests/trend-view.test.tsx', 'jsdom'],
+      ['tests/daily-prompt.test.ts', 'jsdom'],
+      ['tests/notifications.test.ts', 'jsdom'],
     ],
   },
 });

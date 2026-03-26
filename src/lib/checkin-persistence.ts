@@ -1,4 +1,4 @@
-import { db, type StepResponse } from '../db/database';
+import { db, type StepResponse, type ContentmentLog, type CheckIn } from '../db/database';
 
 export async function saveGuidedCheckIn(
   responses: StepResponse[],
@@ -30,4 +30,55 @@ export async function saveQuickLog() {
     type: 'quick-log',
     completedAt: now,
   });
+}
+
+export async function saveDailyPrompt(
+  lastProcess: string,
+  contentmentLevel: number,
+  word?: string,
+  note?: string,
+  action: 'saved' | 'started-checkin' | 'skipped' = 'saved',
+) {
+  const now = new Date().toISOString();
+  const today = now.slice(0, 10);
+  await db.dailyPrompts.add({
+    date: today,
+    lastProcessDate: lastProcess,
+    contentmentLevel,
+    word: word || undefined,
+    note: note || undefined,
+    action,
+    respondedAt: now,
+  });
+  if (contentmentLevel && action !== 'skipped') {
+    await db.contentmentLogs.add({
+      date: today,
+      level: contentmentLevel,
+      word: word || undefined,
+      note: note || undefined,
+      recordedAt: now,
+    });
+  }
+}
+
+export async function updateContentmentLog(
+  id: number,
+  updates: Partial<Pick<ContentmentLog, 'level' | 'focus' | 'word' | 'note'>>,
+) {
+  await db.contentmentLogs.update(id, updates);
+}
+
+export async function updateCheckIn(
+  id: number,
+  updates: Partial<Pick<CheckIn, 'type'>>,
+) {
+  await db.checkIns.update(id, updates);
+}
+
+export async function deleteCheckIn(id: number) {
+  await db.checkIns.delete(id);
+}
+
+export async function deleteContentmentLog(id: number) {
+  await db.contentmentLogs.delete(id);
 }
