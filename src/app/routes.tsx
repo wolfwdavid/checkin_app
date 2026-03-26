@@ -7,7 +7,7 @@ import { GuidedFlow } from '../screens/checkin/GuidedFlow';
 import { CompletionScreen } from '../screens/checkin/CompletionScreen';
 import { ContentmentTapScreen } from '../screens/checkin/ContentmentTapScreen';
 import { ContentmentConfirm } from '../screens/checkin/ContentmentConfirm';
-import { CalendarPlaceholder } from '../screens/CalendarPlaceholder';
+import { CalendarScreen } from '../screens/CalendarScreen';
 import { LearnPlaceholder } from '../screens/LearnPlaceholder';
 import { SettingsPlaceholder } from '../screens/SettingsPlaceholder';
 import { useHasCompletedOnboarding } from '../hooks/useOnboardingGate';
@@ -40,7 +40,7 @@ export function AppRouter() {
             <Route path="reflect" element={<ContentmentTapScreen />} />
             <Route path="confirm" element={<ContentmentConfirm />} />
           </Route>
-          <Route path="calendar" element={<CalendarPlaceholder />} />
+          <Route path="calendar" element={<CalendarScreen />} />
           <Route path="learn" element={<LearnPlaceholder />} />
           <Route path="settings" element={<SettingsPlaceholder />} />
         </Route>
