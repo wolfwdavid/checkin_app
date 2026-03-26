@@ -25,17 +25,33 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
+// Track pending notification timeout for cancellation
+let pendingTimeout: ReturnType<typeof setTimeout> | null = null;
+
 // Listen for messages from main thread to schedule notifications
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SCHEDULE_NOTIFICATION') {
     const { delayMs, title, body } = event.data;
-    setTimeout(() => {
+    if (pendingTimeout) clearTimeout(pendingTimeout);
+    pendingTimeout = setTimeout(() => {
       self.registration.showNotification(title, {
         body,
         icon: '/icons/icon-192.png',
         badge: '/icons/icon-192.png',
         tag: 'daily-checkin', // Prevents duplicate notifications
       });
+      pendingTimeout = null;
     }, delayMs);
+  }
+
+  if (event.data?.type === 'CANCEL_NOTIFICATION') {
+    if (pendingTimeout) {
+      clearTimeout(pendingTimeout);
+      pendingTimeout = null;
+    }
+    // Also close any existing notifications with this tag
+    self.registration.getNotifications({ tag: 'daily-checkin' }).then((notifications) => {
+      notifications.forEach((n) => n.close());
+    });
   }
 });

@@ -32,3 +32,10 @@ export function scheduleDaily(reminderTime: string) {
     body: 'A moment of calm is waiting for you',
   });
 }
+
+export function cancelNotification() {
+  if (!navigator.serviceWorker?.controller) return;
+  navigator.serviceWorker.controller.postMessage({
+    type: 'CANCEL_NOTIFICATION',
+  });
+}
