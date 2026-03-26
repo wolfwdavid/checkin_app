@@ -11,7 +11,7 @@ export function getNotificationPermission(): NotificationPermission {
 }
 
 export function scheduleDaily(reminderTime: string) {
-  if (Notification.permission !== 'granted') return;
+  if (!('Notification' in globalThis) || Notification.permission !== 'granted') return;
   if (!navigator.serviceWorker?.controller) return;
 
   const [hours, minutes] = reminderTime.split(':').map(Number);
