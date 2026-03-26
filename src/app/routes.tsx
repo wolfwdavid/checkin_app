@@ -8,8 +8,8 @@ import { CompletionScreen } from '../screens/checkin/CompletionScreen';
 import { ContentmentTapScreen } from '../screens/checkin/ContentmentTapScreen';
 import { ContentmentConfirm } from '../screens/checkin/ContentmentConfirm';
 import { CalendarScreen } from '../screens/CalendarScreen';
-import { LearnPlaceholder } from '../screens/LearnPlaceholder';
-import { SettingsPlaceholder } from '../screens/SettingsPlaceholder';
+import { LearnScreen } from '../screens/LearnScreen';
+import { SettingsScreen } from '../screens/SettingsScreen';
 import { useHasCompletedOnboarding } from '../hooks/useOnboardingGate';
 import { OnboardingFlow } from '../screens/onboarding/OnboardingFlow';
 
@@ -41,8 +41,8 @@ export function AppRouter() {
             <Route path="confirm" element={<ContentmentConfirm />} />
           </Route>
           <Route path="calendar" element={<CalendarScreen />} />
-          <Route path="learn" element={<LearnPlaceholder />} />
-          <Route path="settings" element={<SettingsPlaceholder />} />
+          <Route path="learn" element={<LearnScreen />} />
+          <Route path="settings" element={<SettingsScreen />} />
         </Route>
       </Routes>
     </BrowserRouter>

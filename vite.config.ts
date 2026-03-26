@@ -53,6 +53,8 @@ export default defineConfig({
       ['tests/trend-view.test.tsx', 'jsdom'],
       ['tests/daily-prompt.test.ts', 'jsdom'],
       ['tests/notifications.test.ts', 'jsdom'],
+      ['tests/learn-screen.test.tsx', 'jsdom'],
+      ['tests/settings-screen.test.tsx', 'jsdom'],
     ],
   },
 });
