@@ -1,0 +1,41 @@
+/// <reference lib="webworker" />
+import { precacheAndRoute } from 'workbox-precaching';
+
+declare let self: ServiceWorkerGlobalScope;
+
+// Workbox precaching -- vite-plugin-pwa injects manifest here
+precacheAndRoute(self.__WB_MANIFEST);
+
+// Handle notification click (D-22)
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      // Focus existing window and navigate to home with prompt param
+      for (const client of clients) {
+        if ('focus' in client) {
+          client.focus();
+          client.navigate('/?prompt=true');
+          return;
+        }
+      }
+      // No existing window -- open new one
+      return self.clients.openWindow('/?prompt=true');
+    })
+  );
+});
+
+// Listen for messages from main thread to schedule notifications
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SCHEDULE_NOTIFICATION') {
+    const { delayMs, title, body } = event.data;
+    setTimeout(() => {
+      self.registration.showNotification(title, {
+        body,
+        icon: '/icons/icon-192.png',
+        badge: '/icons/icon-192.png',
+        tag: 'daily-checkin', // Prevents duplicate notifications
+      });
+    }, delayMs);
+  }
+});

@@ -16,9 +16,8 @@ export function PrivacySetup() {
   const navigate = useNavigate();
   const { researchDataOptIn, setResearchDataOptIn } = store;
 
-  const handleFinish = async () => {
-    await store.completeOnboarding();
-    navigate('/');
+  const handleFinish = () => {
+    store.next();
   };
 
   const handleSkip = async () => {

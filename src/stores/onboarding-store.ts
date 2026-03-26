@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { db } from '../db/database';
+import { scheduleDaily } from '../lib/notifications';
 
 export const ONBOARDING_DEFAULTS = {
   reminderTime: '08:00',
@@ -65,6 +66,8 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => ({
       { key: 'researchDataOptIn', value: researchDataOptIn },
       { key: 'hasCompletedOnboarding', value: true },
     ]);
+    // Schedule first daily notification if permission was granted
+    scheduleDaily(reminderTime);
   },
 
   skipOnboarding: async () => {

@@ -9,6 +9,7 @@ import { ReminderTimeSetup } from './ReminderTimeSetup';
 import { ReminderToneSetup } from './ReminderToneSetup';
 import { GoalSelection } from './GoalSelection';
 import { PrivacySetup } from './PrivacySetup';
+import { NotificationPermission } from './NotificationPermission';
 
 const STEPS = [
   SplashScreen,
@@ -19,6 +20,7 @@ const STEPS = [
   ReminderToneSetup,
   GoalSelection,
   PrivacySetup,
+  NotificationPermission,
 ];
 
 export function OnboardingFlow() {
