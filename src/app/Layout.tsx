@@ -1,9 +1,22 @@
+import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { BottomNav } from '../components/navigation/BottomNav';
+import { db } from '../db/database';
+import { scheduleDaily } from '../lib/notifications';
+import { useDailyPromptStore } from '../stores/daily-prompt-store';
 
 export function Layout() {
   const location = useLocation();
+  const isPromptOpen = useDailyPromptStore((s) => s.isOpen);
+  const reminderTimePref = useLiveQuery(() => db.preferences.get('reminderTime'));
+
+  useEffect(() => {
+    if (reminderTimePref?.value && typeof reminderTimePref.value === 'string') {
+      scheduleDaily(reminderTimePref.value);
+    }
+  }, [reminderTimePref]);
 
   return (
     <div
@@ -24,7 +37,7 @@ export function Layout() {
           </motion.div>
         </AnimatePresence>
       </main>
-      <BottomNav />
+      {!isPromptOpen && <BottomNav />}
     </div>
   );
 }

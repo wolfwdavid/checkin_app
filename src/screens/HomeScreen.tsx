@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { BookOpen } from 'lucide-react';
-import { useTodayContentment, useLastCheckIn, useWeekActivity } from '../hooks/useCheckInData';
+import { useTodayContentment, useLastCheckIn, useWeekActivity, useTodayPromptStatus } from '../hooks/useCheckInData';
 import { saveQuickLog } from '../lib/checkin-persistence';
 import { fireBalloons } from '../lib/celebration';
 import { getRandomQuote, type WisdomQuote } from '../content/wisdom-quotes';
@@ -10,6 +10,9 @@ import { VideoCard } from '../components/video/VideoCard';
 import { ContentmentCard } from '../components/checkin/ContentmentCard';
 import { LastProcessCard } from '../components/checkin/LastProcessCard';
 import { ActivityStrip } from '../components/checkin/ActivityStrip';
+import { DailyPromptModal } from '../components/daily-prompt/DailyPromptModal';
+import { SkippedBanner } from '../components/daily-prompt/SkippedBanner';
+import { useDailyPromptStore } from '../stores/daily-prompt-store';
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -20,12 +23,30 @@ function getGreeting(): string {
 
 export function HomeScreen() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const todayContentment = useTodayContentment();
   const lastCheckIn = useLastCheckIn();
   const weekActivity = useWeekActivity();
+  const promptStatus = useTodayPromptStatus();
+  const { isOpen, open, skippedToday } = useDailyPromptStore();
 
   const [showCelebration, setShowCelebration] = useState(false);
   const [quote, setQuote] = useState<WisdomQuote | null>(null);
+
+  // Auto-open daily prompt on mount if unanswered today (D-09)
+  useEffect(() => {
+    if (promptStatus === undefined) return; // still loading
+    if (promptStatus === null && !skippedToday && !isOpen) {
+      open();
+    }
+  }, [promptStatus, skippedToday, isOpen, open]);
+
+  // Open prompt from notification tap URL param (D-22)
+  useEffect(() => {
+    if (searchParams.get('prompt') === 'true') {
+      open();
+    }
+  }, [searchParams, open]);
 
   const handleQuickLog = useCallback(async () => {
     await saveQuickLog();
@@ -48,6 +69,9 @@ export function HomeScreen() {
 
   return (
     <div className="px-5 py-6 pb-24 space-y-4">
+      {/* Skipped banner (D-12) */}
+      <SkippedBanner />
+
       {/* Greeting (HOME-01) */}
       <div>
         <h1 className="font-heading text-2xl text-ink-slate">
@@ -125,6 +149,9 @@ export function HomeScreen() {
           </div>
         </div>
       )}
+
+      {/* Daily prompt modal overlay (D-09) */}
+      <DailyPromptModal />
     </div>
   );
 }

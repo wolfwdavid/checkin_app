@@ -5,8 +5,10 @@ import React from 'react';
 
 // Mock react-router
 const mockNavigate = vi.fn();
+const mockSearchParams = new URLSearchParams();
 vi.mock('react-router', () => ({
   useNavigate: () => mockNavigate,
+  useSearchParams: () => [mockSearchParams],
 }));
 
 // Mock dexie-react-hooks (used by useCheckInData)
