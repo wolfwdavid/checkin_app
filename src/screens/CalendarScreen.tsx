@@ -8,6 +8,9 @@ import { getRandomQuote } from '../content/wisdom-quotes';
 import { CalendarGrid } from '../components/calendar/CalendarGrid';
 import { CalendarLegend } from '../components/calendar/CalendarLegend';
 import { DayDetailDrawer } from '../components/calendar/DayDetailDrawer';
+import { ViewToggle } from '../components/calendar/ViewToggle';
+import { TrendView } from '../components/calendar/TrendView';
+import { RangeSelector } from '../components/calendar/RangeSelector';
 
 type ViewMode = 'calendar' | 'trends';
 
@@ -17,6 +20,7 @@ export function CalendarScreen() {
   const [month, setMonth] = useState(now.getMonth());
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('calendar');
+  const [rangeDays, setRangeDays] = useState(7);
   const [navDirection, setNavDirection] = useState(0);
 
   const checkIns = useMonthCheckIns(year, month);
@@ -63,33 +67,12 @@ export function CalendarScreen() {
     <div className="px-4 pt-6 pb-4">
       {/* Screen title */}
       <h1 className="font-display text-[26px] font-semibold text-ink-slate mb-4">
-        Your Journey
+        {viewMode === 'calendar' ? 'Your Journey' : 'Your Trends'}
       </h1>
 
       {/* View toggle */}
-      <div className="flex bg-soft-paper rounded-full p-0.5 mb-4">
-        <button
-          type="button"
-          onClick={() => setViewMode('calendar')}
-          className={`flex-1 py-2 text-center rounded-full font-body text-sm transition-colors ${
-            viewMode === 'calendar'
-              ? 'bg-harbor-blue text-white'
-              : 'text-muted-slate'
-          }`}
-        >
-          Calendar
-        </button>
-        <button
-          type="button"
-          onClick={() => setViewMode('trends')}
-          className={`flex-1 py-2 text-center rounded-full font-body text-sm transition-colors ${
-            viewMode === 'trends'
-              ? 'bg-harbor-blue text-white'
-              : 'text-muted-slate'
-          }`}
-        >
-          Trends
-        </button>
+      <div className="mb-4">
+        <ViewToggle value={viewMode} onChange={setViewMode} />
       </div>
 
       {viewMode === 'calendar' && (
@@ -167,14 +150,19 @@ export function CalendarScreen() {
       )}
 
       {viewMode === 'trends' && (
-        <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
-          <p className="font-display text-xl font-semibold text-ink-slate mb-2">
-            Your Trends
-          </p>
-          <p className="font-body text-base text-muted-slate">
-            Trend charts coming in the next update
-          </p>
-        </div>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key="trends"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: 'easeInOut' }}
+            className="flex flex-col gap-4"
+          >
+            <RangeSelector value={rangeDays} onChange={setRangeDays} />
+            <TrendView rangeDays={rangeDays} />
+          </motion.div>
+        </AnimatePresence>
       )}
 
       {/* Day detail drawer */}
