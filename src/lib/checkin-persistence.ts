@@ -34,7 +34,7 @@ export async function saveQuickLog() {
 
 export async function saveDailyPrompt(
   lastProcess: string,
-  contentmentLevel: number,
+  contentmentLevel: number | null,
   word?: string,
   note?: string,
   action: 'saved' | 'started-checkin' | 'skipped' = 'saved',

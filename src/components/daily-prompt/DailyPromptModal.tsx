@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft } from 'lucide-react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { startOfWeek } from 'date-fns';
+import { db } from '../../db/database';
 import { useDailyPromptStore } from '../../stores/daily-prompt-store';
 import { saveDailyPrompt } from '../../lib/checkin-persistence';
 import { ProgressDots } from '../onboarding/ProgressDots';
@@ -34,11 +37,42 @@ export function DailyPromptModal() {
     reset,
   } = useDailyPromptStore();
 
+  // Contentment frequency preference (STNG-05)
+  const freqPref = useLiveQuery(() => db.preferences.get('contentmentFrequency'));
+  const contentmentFrequency = (freqPref?.value as string) ?? 'every-checkin';
+
+  const shouldSkipContentment = useLiveQuery(async () => {
+    if (contentmentFrequency === 'every-checkin') return false;
+    const today = new Date().toISOString().slice(0, 10);
+    if (contentmentFrequency === 'daily') {
+      const count = await db.contentmentLogs.where('date').equals(today).count();
+      return count > 0;
+    }
+    if (contentmentFrequency === 'weekly') {
+      const weekStart = startOfWeek(new Date());
+      const count = await db.contentmentLogs
+        .where('date')
+        .aboveOrEqual(weekStart.toISOString().slice(0, 10))
+        .count();
+      return count > 0;
+    }
+    return false;
+  }, [contentmentFrequency]);
+
+  const contentmentSkippedByFreq = shouldSkipContentment === true;
+
+  // Auto-advance past contentment step when frequency says skip
+  useEffect(() => {
+    if (currentStep === 1 && shouldSkipContentment === true) {
+      nextStep();
+    }
+  }, [currentStep, shouldSkipContentment, nextStep]);
+
   const [saveError, setSaveError] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const handleSave = async (action: 'saved' | 'started-checkin') => {
-    if (!lastProcess || contentmentLevel === null) return;
+    if (!lastProcess || (contentmentLevel === null && !contentmentSkippedByFreq)) return;
     setSaving(true);
     setSaveError(false);
     try {
