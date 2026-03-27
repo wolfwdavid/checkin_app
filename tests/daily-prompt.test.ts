@@ -71,6 +71,20 @@ describe('saveDailyPrompt', () => {
     expect(arg.word).toBe('grateful');
     expect(arg.note).toBe('A wonderful day');
   });
+
+  it('saves dailyPrompt with null contentmentLevel when contentment step was skipped', async () => {
+    await saveDailyPrompt('Today', null);
+    expect(mockDailyPromptsAdd).toHaveBeenCalledOnce();
+    const arg = mockDailyPromptsAdd.mock.calls[0][0];
+    expect(arg.contentmentLevel).toBeNull();
+    expect(arg.action).toBe('saved');
+  });
+
+  it('does not create contentmentLog when contentmentLevel is null', async () => {
+    await saveDailyPrompt('Today', null);
+    expect(mockDailyPromptsAdd).toHaveBeenCalledOnce();
+    expect(mockContentmentAdd).not.toHaveBeenCalled();
+  });
 });
 
 describe('useDailyPromptStore', () => {
