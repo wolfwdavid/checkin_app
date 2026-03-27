@@ -37,6 +37,10 @@ export function HomeScreen() {
   const showVideo = (showVideoPref?.value as boolean) ?? true;
   const showRefresher = (showRefresherPref?.value as boolean) ?? true;
 
+  const checkInTypePref = useLiveQuery(() => db.preferences.get('defaultCheckInType'));
+  const defaultCheckInType = (checkInTypePref?.value as string) ?? 'guided';
+  const primaryIsGuided = defaultCheckInType === 'guided';
+
   const [showCelebration, setShowCelebration] = useState(false);
   const [quote, setQuote] = useState<WisdomQuote | null>(null);
   const [countdown, setCountdown] = useState(0);
@@ -95,7 +99,9 @@ export function HomeScreen() {
       {/* Start Check-In CTA (HOME-01, CHKN-01) */}
       <button
         onClick={() => navigate('/checkin')}
-        className="w-full rounded-card bg-harbor-blue py-4 font-heading text-lg text-white shadow-card"
+        className={primaryIsGuided
+          ? 'w-full rounded-card bg-harbor-blue py-4 font-heading text-lg text-white shadow-card'
+          : 'w-full rounded-card border-2 border-harbor-blue py-3 font-heading text-base text-harbor-blue'}
       >
         Start Check-In
       </button>
@@ -103,7 +109,9 @@ export function HomeScreen() {
       {/* Quick Log CTA (HOME-02, CHKN-10, D-17) */}
       <button
         onClick={handleQuickLog}
-        className="w-full rounded-card border-2 border-harbor-blue py-3 font-heading text-base text-harbor-blue"
+        className={primaryIsGuided
+          ? 'w-full rounded-card border-2 border-harbor-blue py-3 font-heading text-base text-harbor-blue'
+          : 'w-full rounded-card bg-harbor-blue py-4 font-heading text-lg text-white shadow-card'}
       >
         I did it!
       </button>
