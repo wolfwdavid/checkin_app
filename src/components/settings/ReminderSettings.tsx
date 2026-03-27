@@ -34,7 +34,7 @@ export function ReminderSettings() {
     await db.preferences.put({ key: 'reminderEnabled', value: checked });
     if (checked) {
       await requestNotificationPermission();
-      scheduleDaily(reminderTime);
+      scheduleDaily(reminderTime, reminderTone, openDailyOnTap);
     } else {
       cancelNotification();
     }
@@ -42,14 +42,23 @@ export function ReminderSettings() {
 
   const handleTimeChange = async (time: string) => {
     await db.preferences.put({ key: 'reminderTime', value: time });
+    if (isEnabled && getNotificationPermission() === 'granted') {
+      scheduleDaily(time, reminderTone, openDailyOnTap);
+    }
   };
 
   const handleToneChange = async (tone: string) => {
     await db.preferences.put({ key: 'reminderTone', value: tone });
+    if (isEnabled && getNotificationPermission() === 'granted') {
+      scheduleDaily(reminderTime, tone, openDailyOnTap);
+    }
   };
 
   const handleOpenOnTap = async (checked: boolean) => {
     await db.preferences.put({ key: 'openDailyOnTap', value: checked });
+    if (isEnabled && getNotificationPermission() === 'granted') {
+      scheduleDaily(reminderTime, reminderTone, checked);
+    }
   };
 
   return (
