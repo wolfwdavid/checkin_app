@@ -10,7 +10,14 @@ export function getNotificationPermission(): NotificationPermission {
   return Notification.permission;
 }
 
-export function scheduleDaily(reminderTime: string) {
+export const NOTIFICATION_BODIES: Record<string, string> = {
+  gentle: 'A moment of calm is waiting for you',
+  practical: 'Time for your daily check-in',
+  warm: 'Your daily reset is here -- take a moment for yourself',
+  minimal: 'Check-in reminder',
+};
+
+export function scheduleDaily(reminderTime: string, tone?: string, openDailyOnTap?: boolean) {
   if (!('Notification' in globalThis) || Notification.permission !== 'granted') return;
   if (!navigator.serviceWorker?.controller) return;
 
@@ -29,7 +36,8 @@ export function scheduleDaily(reminderTime: string) {
     type: 'SCHEDULE_NOTIFICATION',
     delayMs,
     title: 'Time for your check-in',
-    body: 'A moment of calm is waiting for you',
+    body: NOTIFICATION_BODIES[tone ?? 'gentle'] ?? NOTIFICATION_BODIES.gentle,
+    openDailyOnTap: openDailyOnTap ?? false,
   });
 }
 

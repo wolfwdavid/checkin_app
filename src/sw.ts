@@ -6,21 +6,25 @@ declare let self: ServiceWorkerGlobalScope;
 // Workbox precaching -- vite-plugin-pwa injects manifest here
 precacheAndRoute(self.__WB_MANIFEST);
 
+// Track openDailyOnTap preference for notification click routing
+let openDailyOnTap = false;
+
 // Handle notification click (D-22)
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  const url = openDailyOnTap ? '/checkin' : '/?prompt=true';
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
-      // Focus existing window and navigate to home with prompt param
+      // Focus existing window and navigate
       for (const client of clients) {
         if ('focus' in client) {
           client.focus();
-          client.navigate('/?prompt=true');
+          client.navigate(url);
           return;
         }
       }
       // No existing window -- open new one
-      return self.clients.openWindow('/?prompt=true');
+      return self.clients.openWindow(url);
     })
   );
 });
@@ -32,6 +36,7 @@ let pendingTimeout: ReturnType<typeof setTimeout> | null = null;
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SCHEDULE_NOTIFICATION') {
     const { delayMs, title, body } = event.data;
+    openDailyOnTap = event.data.openDailyOnTap ?? false;
     if (pendingTimeout) clearTimeout(pendingTimeout);
     pendingTimeout = setTimeout(() => {
       self.registration.showNotification(title, {
