@@ -11,9 +11,16 @@ vi.mock('react-router', () => ({
   useSearchParams: () => [mockSearchParams],
 }));
 
-// Mock dexie-react-hooks (used by useCheckInData)
+// Mock dexie-react-hooks (used by useCheckInData and preference reads)
+let mockPreferences: Record<string, { value: unknown } | undefined> = {};
 vi.mock('dexie-react-hooks', () => ({
-  useLiveQuery: (fn: () => unknown) => undefined,
+  useLiveQuery: (fn: () => unknown) => {
+    const fnStr = fn.toString();
+    if (fnStr.includes('defaultCheckInType')) return mockPreferences.defaultCheckInType;
+    if (fnStr.includes('showVideoOnHome')) return mockPreferences.showVideoOnHome ?? { value: true };
+    if (fnStr.includes('showRefresherOnHome')) return mockPreferences.showRefresherOnHome ?? { value: true };
+    return undefined;
+  },
 }));
 
 // Mock checkin-persistence
@@ -44,6 +51,7 @@ import { HomeScreen } from '../src/screens/HomeScreen';
 describe('HomeScreen', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockPreferences = {};
   });
 
   it('renders greeting text containing "Good" (HOME-01)', () => {
@@ -89,5 +97,22 @@ describe('HomeScreen', () => {
   it('renders "Ready for your daily reset?" subtitle', () => {
     render(<HomeScreen />);
     expect(screen.getByText('Ready for your daily reset?')).toBeInTheDocument();
+  });
+
+  it('renders Start Check-In as primary (bg-harbor-blue) when defaultCheckInType is guided or undefined', () => {
+    render(<HomeScreen />);
+    const startButton = screen.getByText('Start Check-In');
+    expect(startButton.className).toContain('bg-harbor-blue');
+    const quickButton = screen.getByText('I did it!');
+    expect(quickButton.className).not.toContain('bg-harbor-blue');
+  });
+
+  it('renders I did it! as primary (bg-harbor-blue) when defaultCheckInType is quick-log', () => {
+    mockPreferences.defaultCheckInType = { value: 'quick-log' };
+    render(<HomeScreen />);
+    const quickButton = screen.getByText('I did it!');
+    expect(quickButton.className).toContain('bg-harbor-blue');
+    const startButton = screen.getByText('Start Check-In');
+    expect(startButton.className).not.toContain('bg-harbor-blue');
   });
 });
