@@ -39,6 +39,7 @@ export function HomeScreen() {
 
   const [showCelebration, setShowCelebration] = useState(false);
   const [quote, setQuote] = useState<WisdomQuote | null>(null);
+  const [countdown, setCountdown] = useState(0);
 
   // Auto-open daily prompt on mount if unanswered today (D-09)
   useEffect(() => {
@@ -60,6 +61,7 @@ export function HomeScreen() {
     const selectedQuote = getRandomQuote();
     setQuote(selectedQuote);
     setShowCelebration(true);
+    setCountdown(9);
     fireBalloons();
   }, []);
 
@@ -70,8 +72,9 @@ export function HomeScreen() {
 
   useEffect(() => {
     if (!showCelebration) return;
-    const timer = setTimeout(dismissCelebration, 3000);
-    return () => clearTimeout(timer);
+    const tick = setInterval(() => setCountdown((c) => Math.max(0, c - 1)), 1000);
+    const timer = setTimeout(dismissCelebration, 9000);
+    return () => { clearTimeout(timer); clearInterval(tick); };
   }, [showCelebration, dismissCelebration]);
 
   return (
@@ -157,6 +160,7 @@ export function HomeScreen() {
             <p className="mt-3 text-xs text-muted-slate italic">
               &mdash; {quote.source}
             </p>
+            <p className="mt-4 text-xs text-muted-slate">{countdown}s</p>
           </div>
         </div>
       )}
