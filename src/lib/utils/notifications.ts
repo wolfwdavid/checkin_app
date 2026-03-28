@@ -1,14 +1,4 @@
-export async function requestNotificationPermission(): Promise<NotificationPermission> {
-  if (!('Notification' in window)) return 'denied';
-  if (Notification.permission === 'granted') return 'granted';
-  if (Notification.permission === 'denied') return 'denied';
-  return Notification.requestPermission();
-}
-
-export function getNotificationPermission(): NotificationPermission {
-  if (!('Notification' in window)) return 'denied';
-  return Notification.permission;
-}
+import { isNative } from './platform';
 
 export const NOTIFICATION_BODIES: Record<string, string> = {
   gentle: 'A moment of calm is waiting for you',
@@ -17,10 +7,27 @@ export const NOTIFICATION_BODIES: Record<string, string> = {
   minimal: 'Check-in reminder',
 };
 
-export function scheduleDaily(reminderTime: string, tone?: string, openDailyOnTap?: boolean) {
-  if (!('Notification' in globalThis) || Notification.permission !== 'granted') return;
-  if (!navigator.serviceWorker?.controller) return;
+export async function requestNotificationPermission(): Promise<'granted' | 'denied'> {
+  if (isNative()) {
+    const { LocalNotifications } = await import('@capacitor/local-notifications');
+    const result = await LocalNotifications.requestPermissions();
+    return result.display === 'granted' ? 'granted' : 'denied';
+  }
 
+  if (!('Notification' in window)) return 'denied';
+  if (Notification.permission === 'granted') return 'granted';
+  if (Notification.permission === 'denied') return 'denied';
+  const perm = await Notification.requestPermission();
+  return perm === 'granted' ? 'granted' : 'denied';
+}
+
+export function getNotificationPermission(): 'granted' | 'denied' | 'default' {
+  if (isNative()) return 'granted';
+  if (!('Notification' in window)) return 'denied';
+  return Notification.permission as 'granted' | 'denied' | 'default';
+}
+
+export async function scheduleDaily(reminderTime: string, tone?: string, _openDailyOnTap?: boolean) {
   const [hours, minutes] = reminderTime.split(':').map(Number);
   const now = new Date();
   const target = new Date();
@@ -30,18 +37,49 @@ export function scheduleDaily(reminderTime: string, tone?: string, openDailyOnTa
     target.setDate(target.getDate() + 1);
   }
 
-  const delayMs = target.getTime() - now.getTime();
+  const body = NOTIFICATION_BODIES[tone ?? 'gentle'] ?? NOTIFICATION_BODIES.gentle;
 
+  if (isNative()) {
+    const { LocalNotifications } = await import('@capacitor/local-notifications');
+    await LocalNotifications.cancel({ notifications: [{ id: 1 }] });
+    await LocalNotifications.schedule({
+      notifications: [
+        {
+          id: 1,
+          title: 'Time for your check-in',
+          body,
+          schedule: {
+            on: { hour: hours, minute: minutes },
+            repeats: true,
+          },
+          channelId: 'daily-checkin',
+        },
+      ],
+    });
+    return;
+  }
+
+  // Web fallback: service worker
+  if (!('Notification' in globalThis) || Notification.permission !== 'granted') return;
+  if (!navigator.serviceWorker?.controller) return;
+
+  const delayMs = target.getTime() - now.getTime();
   navigator.serviceWorker.controller.postMessage({
     type: 'SCHEDULE_NOTIFICATION',
     delayMs,
     title: 'Time for your check-in',
-    body: NOTIFICATION_BODIES[tone ?? 'gentle'] ?? NOTIFICATION_BODIES.gentle,
-    openDailyOnTap: openDailyOnTap ?? false,
+    body,
+    openDailyOnTap: _openDailyOnTap ?? false,
   });
 }
 
-export function cancelNotification() {
+export async function cancelNotification() {
+  if (isNative()) {
+    const { LocalNotifications } = await import('@capacitor/local-notifications');
+    await LocalNotifications.cancel({ notifications: [{ id: 1 }] });
+    return;
+  }
+
   if (!navigator.serviceWorker?.controller) return;
   navigator.serviceWorker.controller.postMessage({
     type: 'CANCEL_NOTIFICATION',

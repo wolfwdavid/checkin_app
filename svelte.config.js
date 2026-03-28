@@ -2,6 +2,7 @@ import adapter from '@sveltejs/adapter-static';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 
 const dev = process.argv.includes('dev');
+const basePath = process.env.PUBLIC_BASE_PATH || '';
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
@@ -15,7 +16,7 @@ const config = {
       strict: true
     }),
     paths: {
-      base: dev ? '' : '/checkin_app'
+      base: dev ? '' : basePath
     }
   }
 };

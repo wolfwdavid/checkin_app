@@ -6,6 +6,7 @@
   import { fade } from 'svelte/transition';
   import { db } from '$lib/db/database';
   import { scheduleDaily } from '$lib/utils/notifications';
+  import { isNative } from '$lib/utils/platform';
   import { dailyPromptStore } from '$lib/stores/daily-prompt-store';
   import BottomNav from '$lib/components/navigation/BottomNav.svelte';
   import '../app.css';
@@ -23,6 +24,31 @@
   onMount(async () => {
     if (navigator.storage?.persist) {
       navigator.storage.persist();
+    }
+
+    // Native platform setup
+    if (isNative()) {
+      const { StatusBar, Style } = await import('@capacitor/status-bar');
+      StatusBar.setBackgroundColor({ color: '#3E6178' }).catch(() => {});
+      StatusBar.setStyle({ style: Style.Light }).catch(() => {});
+
+      const { App: CapApp } = await import('@capacitor/app');
+      CapApp.addListener('backButton', ({ canGoBack }) => {
+        if (canGoBack) {
+          window.history.back();
+        } else {
+          CapApp.exitApp();
+        }
+      });
+
+      // Create notification channel for Android
+      const { LocalNotifications } = await import('@capacitor/local-notifications');
+      LocalNotifications.createChannel({
+        id: 'daily-checkin',
+        name: 'Daily Check-In Reminder',
+        importance: 3,
+        sound: 'default',
+      }).catch(() => {});
     }
 
     const pref = await db.preferences.get('hasCompletedOnboarding');
