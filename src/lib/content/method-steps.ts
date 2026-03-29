@@ -35,7 +35,7 @@ export const METHOD_STEPS: Step[] = [
     name: 'Eliminate',
     headline: 'Breathe. Release. Settle.',
     body: 'Take a slow deep breath. Let the tension leave your body as you exhale.',
-    iconKey: 'wind',
+    iconKey: 'arrow-down',
     inputType: 'none',
   },
   {

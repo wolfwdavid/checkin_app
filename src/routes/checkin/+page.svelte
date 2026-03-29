@@ -5,6 +5,7 @@
   import {
     LockKeyhole,
     Wind,
+    ArrowDown,
     Sparkles,
     Heart,
     Lightbulb,
@@ -14,6 +15,7 @@
   const ICON_MAP: Record<string, typeof LockKeyhole> = {
     'keyhole': LockKeyhole,
     wind: Wind,
+    'arrow-down': ArrowDown,
     sparkles: Sparkles,
     heart: Heart,
     lightbulb: Lightbulb,
