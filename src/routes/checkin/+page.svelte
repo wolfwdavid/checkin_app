@@ -33,7 +33,7 @@
     {#each METHOD_STEPS as step}
       {@const Icon = ICON_MAP[step.iconKey]}
       <div class="rounded-card bg-white shadow-card p-4 flex items-start gap-3">
-        <div class="w-8 h-8 rounded-full bg-harbor-blue text-white flex items-center justify-center font-display text-sm font-bold shrink-0">
+        <div class="w-8 h-8 rounded-full bg-harbor-blue text-white flex items-center justify-center font-body text-sm font-extrabold shrink-0">
           {step.letter}
         </div>
         <div class="flex-1 min-w-0">
