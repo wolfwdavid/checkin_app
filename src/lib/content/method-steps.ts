@@ -16,8 +16,8 @@ export const METHOD_STEPS: Step[] = [
     letter: 'C',
     name: 'Close',
     headline: 'Exit. Lock. Arrive.',
-    body: 'Close out the noise. Step away from what you were doing. Give yourself permission to pause.',
-    iconKey: 'door-closed',
+    body: 'Step in. Lock the door. Feel the shift - this is your protected space from the outside world.',
+    iconKey: 'key-round',
     inputType: 'none',
   },
   {

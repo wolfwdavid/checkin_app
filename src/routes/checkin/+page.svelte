@@ -3,7 +3,7 @@
   import { base } from '$app/paths';
   import { METHOD_STEPS } from '$lib/content/method-steps';
   import {
-    DoorClosed,
+    KeyRound,
     ShieldCheck,
     Wind,
     Sparkles,
@@ -12,8 +12,8 @@
     ArrowRightCircle,
   } from 'lucide-svelte';
 
-  const ICON_MAP: Record<string, typeof DoorClosed> = {
-    'door-closed': DoorClosed,
+  const ICON_MAP: Record<string, typeof KeyRound> = {
+    'key-round': KeyRound,
     'shield-check': ShieldCheck,
     wind: Wind,
     sparkles: Sparkles,
