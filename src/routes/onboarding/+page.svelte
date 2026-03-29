@@ -167,37 +167,11 @@
       <!-- Step 4: Reminder Time -->
       {:else if currentStep === 4}
         <div class="flex flex-1 flex-col">
-          <h2 class="font-display text-2xl text-harbor-blue text-center px-6 pt-6">When should we remind you?</h2>
-          <p class="font-body text-muted-slate text-center mt-2 px-6">Choose a time that works for your daily reset</p>
-          <div class="grid grid-cols-4 bg-mist-sage rounded-button p-1 mx-6 mt-8">
-            {#each PRESETS as preset}
-              {@const isActive = !isCustomMode && $onboardingStore.reminderTime === preset.value}
-              <button
-                onclick={() => { isCustomMode = false; onboardingStore.setReminderTime(preset.value); }}
-                class="py-3 text-sm font-body font-medium rounded-button transition-colors {isActive ? 'bg-white text-harbor-blue shadow-card' : 'text-muted-slate'}"
-              >
-                {preset.label}
-              </button>
-            {/each}
-            <button
-              onclick={() => { isCustomMode = true; }}
-              class="py-3 text-sm font-body font-medium rounded-button transition-colors {isCustomMode ? 'bg-white text-harbor-blue shadow-card' : 'text-muted-slate'}"
-            >
-              Custom
-            </button>
+          <div class="flex flex-1 flex-col items-center justify-center px-6">
+            <h2 class="font-display text-2xl text-harbor-blue text-center">We will remind you the day before in the evening time</h2>
+            <p class="font-body text-muted-slate text-center mt-3">A gentle nudge the night before so you can start your day with intention.</p>
           </div>
-          {#if isCustomMode}
-            <div class="mx-6 mt-4">
-              <input
-                type="time"
-                value={$onboardingStore.reminderTime}
-                onchange={(e) => onboardingStore.setReminderTime(e.currentTarget.value)}
-                class="w-full px-4 py-3 rounded-button border border-mist-sage font-body text-ink-slate"
-              />
-            </div>
-          {/if}
-          <div class="flex-1"></div>
-          <OnboardingNav onNext={() => onboardingStore.next()} onBack={() => onboardingStore.back()} onSkip={skipAll} showBack={true} />
+          <OnboardingNav onNext={() => { onboardingStore.setReminderTime('18:00'); onboardingStore.next(); }} onBack={() => onboardingStore.back()} onSkip={skipAll} showBack={true} />
         </div>
 
       <!-- Step 5: Reminder Tone -->
