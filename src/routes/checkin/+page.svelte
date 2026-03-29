@@ -3,7 +3,7 @@
   import { base } from '$app/paths';
   import { METHOD_STEPS } from '$lib/content/method-steps';
   import {
-    KeyRound,
+    LockKeyhole,
     ShieldCheck,
     Wind,
     Sparkles,
@@ -12,8 +12,8 @@
     ArrowRightCircle,
   } from 'lucide-svelte';
 
-  const ICON_MAP: Record<string, typeof KeyRound> = {
-    'key-round': KeyRound,
+  const ICON_MAP: Record<string, typeof LockKeyhole> = {
+    'keyhole': LockKeyhole,
     'shield-check': ShieldCheck,
     wind: Wind,
     sparkles: Sparkles,
