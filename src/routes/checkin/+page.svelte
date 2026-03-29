@@ -46,6 +46,7 @@
             <span class="font-display text-base text-ink-slate">{step.name}</span>
           </div>
           <p class="font-body text-sm text-muted-slate mt-0.5">{step.headline}</p>
+          <p class="font-body text-xs text-muted-slate/80 mt-1 leading-relaxed">{step.body}</p>
         </div>
       </div>
     {/each}
