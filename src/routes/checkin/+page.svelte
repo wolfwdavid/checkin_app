@@ -4,7 +4,6 @@
   import { METHOD_STEPS } from '$lib/content/method-steps';
   import {
     LockKeyhole,
-    ShieldCheck,
     Wind,
     Sparkles,
     Heart,
@@ -14,7 +13,6 @@
 
   const ICON_MAP: Record<string, typeof LockKeyhole> = {
     'keyhole': LockKeyhole,
-    'shield-check': ShieldCheck,
     wind: Wind,
     sparkles: Sparkles,
     heart: Heart,

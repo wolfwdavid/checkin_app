@@ -24,9 +24,9 @@ export const METHOD_STEPS: Step[] = [
     id: 'home',
     letter: 'H',
     name: 'Home',
-    headline: 'Acknowledge. Accept. Allow.',
-    body: 'Honor whatever you are feeling right now. No judgment. Just notice.',
-    iconKey: 'shield-check',
+    headline: 'Enter. Breathe. Settle.',
+    body: 'Feel your feet on the ground. Inhale deeply in your belly, like arriving home. Let tension drop from your shoulders.',
+    iconKey: 'wind',
     inputType: 'none',
   },
   {
