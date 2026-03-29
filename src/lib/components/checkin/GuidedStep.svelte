@@ -4,7 +4,7 @@
   import ChipSelector from './ChipSelector.svelte';
   import {
     DoorClosed,
-    HandHeart,
+    ShieldCheck,
     Wind,
     Sparkles,
     Heart,
@@ -14,7 +14,7 @@
 
   const ICON_MAP: Record<string, typeof DoorClosed> = {
     'door-closed': DoorClosed,
-    'hand-heart': HandHeart,
+    'shield-check': ShieldCheck,
     wind: Wind,
     sparkles: Sparkles,
     heart: Heart,

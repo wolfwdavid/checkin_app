@@ -21,12 +21,12 @@ export const METHOD_STEPS: Step[] = [
     inputType: 'none',
   },
   {
-    id: 'honor',
+    id: 'home',
     letter: 'H',
-    name: 'Honor',
+    name: 'Home',
     headline: 'Acknowledge. Accept. Allow.',
     body: 'Honor whatever you are feeling right now. No judgment. Just notice.',
-    iconKey: 'hand-heart',
+    iconKey: 'shield-check',
     inputType: 'none',
   },
   {
