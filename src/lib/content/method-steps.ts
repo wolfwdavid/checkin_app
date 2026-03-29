@@ -30,9 +30,9 @@ export const METHOD_STEPS: Step[] = [
     inputType: 'none',
   },
   {
-    id: 'exhale',
+    id: 'eliminate',
     letter: 'E',
-    name: 'Exhale',
+    name: 'Eliminate',
     headline: 'Breathe. Release. Settle.',
     body: 'Take a slow deep breath. Let the tension leave your body as you exhale.',
     iconKey: 'wind',
