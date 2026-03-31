@@ -26,7 +26,7 @@
 
   <!-- The 7 steps (LERN-02) -->
   <section>
-    <h2 class="font-heading text-xl text-ink-slate">The 7 steps</h2>
+    <h2 class="font-display text-2xl text-harbor-blue">The 7 Steps</h2>
     <StepGuide />
   </section>
 
