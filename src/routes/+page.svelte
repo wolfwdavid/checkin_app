@@ -26,7 +26,6 @@
   import SkippedBanner from '$lib/components/daily-prompt/SkippedBanner.svelte';
   import { dailyPromptStore } from '$lib/stores/daily-prompt-store';
   import { db } from '$lib/db/database';
-  import logoSrc from '$lib/assets/check-in-logo.png';
 
   function getGreeting(): string {
     const hour = new Date().getHours();
@@ -109,7 +108,7 @@
         Ready for your daily reset?
       </p>
     </div>
-    <img src={logoSrc} alt="C.H.E.C.K.-I.N. logo" class="w-12 h-12 object-contain" />
+    <img src="{base}/check-in-logo.png" alt="C.H.E.C.K.-I.N. logo" class="w-12 h-12 object-contain" />
   </div>
 
   <!-- Start Check-In CTA (HOME-01, CHKN-01) -->
