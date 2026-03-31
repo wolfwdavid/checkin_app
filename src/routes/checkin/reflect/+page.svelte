@@ -4,11 +4,50 @@
   import { scale } from 'svelte/transition';
   import { checkinStore } from '$lib/stores/checkin-store';
 
+  let gridEl: HTMLDivElement;
   let tapPosition = $state<{ x: number; y: number } | null>(null);
   let values = $state<{ contentment: number; focus: number } | null>(null);
 
-  function handleTap(e: PointerEvent) {
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+  // Draggable "Just REAL" state
+  let realX = $state(0.7);
+  let realY = $state(0.22);
+  let dragging = $state(false);
+
+  let lastTapTime = 0;
+
+  function handlePointerDown(e: PointerEvent) {
+    const rect = gridEl.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+
+    // Check if near "Just REAL" — start drag
+    if (Math.abs(px - realX) < 0.15 && Math.abs(py - realY) < 0.15) {
+      dragging = true;
+      gridEl.setPointerCapture(e.pointerId);
+      return;
+    }
+
+    // Double tap detection
+    const now = Date.now();
+    if (now - lastTapTime < 350) {
+      placeMarker(e);
+    }
+    lastTapTime = now;
+  }
+
+  function handlePointerMove(e: PointerEvent) {
+    if (!dragging) return;
+    const rect = gridEl.getBoundingClientRect();
+    realX = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / rect.width));
+    realY = Math.max(0.05, Math.min(0.95, (e.clientY - rect.top) / rect.height));
+  }
+
+  function handlePointerUp() {
+    dragging = false;
+  }
+
+  function placeMarker(e: PointerEvent) {
+    const rect = gridEl.getBoundingClientRect();
     const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const y = Math.max(0, Math.min(1, 1 - (e.clientY - rect.top) / rect.height));
     const focus = Math.round(x * 4) + 1;
@@ -26,15 +65,19 @@
 
 <div class="px-5 py-6 flex flex-col gap-4">
   <h2 class="font-display text-xl text-harbor-blue text-center">
-    Tap where you are right now
+    Drag how you feel. Double-tap to check in.
   </h2>
 
   <div
-    class="w-full aspect-square rounded-2xl overflow-hidden relative cursor-pointer select-none shadow-lg"
+    bind:this={gridEl}
+    class="w-full aspect-square rounded-2xl overflow-hidden relative cursor-pointer select-none shadow-lg touch-none"
     style="background: linear-gradient(160deg, #5a8da6 0%, #3E6178 40%, #345568 70%, #2b4757 100%)"
     role="button"
     tabindex="0"
-    onpointerdown={handleTap}
+    onpointerdown={handlePointerDown}
+    onpointermove={handlePointerMove}
+    onpointerup={handlePointerUp}
+    onpointercancel={handlePointerUp}
   >
     <!-- UP / DOWN labels -->
     <span class="absolute top-3 left-1/2 -translate-x-1/2 font-display text-sm font-bold text-white/80">UP</span>
@@ -51,20 +94,26 @@
       Loud
     </span>
 
-    <!-- Floating "Just REAL" -->
-    <div class="just-real absolute font-display font-bold text-white text-center leading-tight">
-      <span class="text-sm">Just</span><br />
-      <span class="text-lg tracking-wide">REAL</span>
+    <!-- Draggable "Just REAL" with white cloud -->
+    <div
+      class="just-real absolute z-20 pointer-events-none"
+      style="left: {realX * 100}%; top: {realY * 100}%; transform: translate(-50%, -50%)"
+    >
+      <div class="cloud"></div>
+      <div class="relative font-display font-bold text-ink-slate text-center leading-tight">
+        <span class="text-sm">Just</span><br />
+        <span class="text-lg tracking-wide">REAL</span>
+      </div>
     </div>
 
-    <!-- Tap indicator -->
+    <!-- Double-tap marker -->
     {#if tapPosition && values}
       <div
-        class="absolute w-10 h-10 rounded-full bg-harbor-blue flex items-center justify-center shadow-lg z-10"
+        class="absolute w-10 h-10 rounded-full bg-white/90 flex items-center justify-center shadow-lg z-10"
         style="left: {tapPosition.x - 20}px; top: {tapPosition.y - 20}px"
         in:scale={{ start: 0, duration: 200 }}
       >
-        <span class="text-white text-xs font-display font-bold">
+        <span class="text-harbor-blue text-xs font-display font-bold">
           {values.contentment}/{values.focus}
         </span>
       </div>
@@ -88,17 +137,15 @@
 
 <style>
   .just-real {
-    top: 18%;
-    right: 15%;
-    animation: float 8s ease-in-out infinite;
-    filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 24px rgba(255, 255, 255, 0.5));
+    transition: left 0.05s linear, top 0.05s linear;
   }
 
-  @keyframes float {
-    0% { transform: translate(0, 0); }
-    25% { transform: translate(-12px, 8px); }
-    50% { transform: translate(6px, 16px); }
-    75% { transform: translate(10px, -4px); }
-    100% { transform: translate(0, 0); }
+  .cloud {
+    position: absolute;
+    inset: -18px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.4) 50%, transparent 70%);
+    filter: blur(6px);
+    pointer-events: none;
   }
 </style>
