@@ -1,5 +1,7 @@
+import { liveQuery } from 'dexie';
 import { useLiveQuery } from './dexie.svelte';
 import { db } from '$lib/db/database';
+import type { CheckIn, ContentmentLog } from '$lib/db/database';
 import { format, subDays, startOfMonth, endOfMonth } from 'date-fns';
 
 export function useTodayContentment() {
@@ -16,20 +18,48 @@ export function useWeekActivity() {
   return useLiveQuery(() => db.checkIns.where('date').aboveOrEqual(weekAgo).toArray());
 }
 
-export function useMonthCheckIns(year: number, month: number) {
-  const startDate = format(startOfMonth(new Date(year, month)), 'yyyy-MM-dd');
-  const endDate = format(endOfMonth(new Date(year, month)), 'yyyy-MM-dd');
-  return useLiveQuery(() =>
-    db.checkIns.where('date').between(startDate, endDate, true, true).toArray(),
-  );
+export function useMonthCheckIns(getYear: () => number, getMonth: () => number) {
+  let value = $state<CheckIn[] | undefined>(undefined);
+
+  $effect(() => {
+    const y = getYear();
+    const m = getMonth();
+    const startDate = format(startOfMonth(new Date(y, m)), 'yyyy-MM-dd');
+    const endDate = format(endOfMonth(new Date(y, m)), 'yyyy-MM-dd');
+
+    const observable = liveQuery(() =>
+      db.checkIns.where('date').between(startDate, endDate, true, true).toArray(),
+    );
+    const sub = observable.subscribe({
+      next: (result) => { value = result; },
+      error: (err) => { console.error('liveQuery error:', err); },
+    });
+    return () => sub.unsubscribe();
+  });
+
+  return { get value() { return value; } };
 }
 
-export function useMonthContentment(year: number, month: number) {
-  const startDate = format(startOfMonth(new Date(year, month)), 'yyyy-MM-dd');
-  const endDate = format(endOfMonth(new Date(year, month)), 'yyyy-MM-dd');
-  return useLiveQuery(() =>
-    db.contentmentLogs.where('date').between(startDate, endDate, true, true).toArray(),
-  );
+export function useMonthContentment(getYear: () => number, getMonth: () => number) {
+  let value = $state<ContentmentLog[] | undefined>(undefined);
+
+  $effect(() => {
+    const y = getYear();
+    const m = getMonth();
+    const startDate = format(startOfMonth(new Date(y, m)), 'yyyy-MM-dd');
+    const endDate = format(endOfMonth(new Date(y, m)), 'yyyy-MM-dd');
+
+    const observable = liveQuery(() =>
+      db.contentmentLogs.where('date').between(startDate, endDate, true, true).toArray(),
+    );
+    const sub = observable.subscribe({
+      next: (result) => { value = result; },
+      error: (err) => { console.error('liveQuery error:', err); },
+    });
+    return () => sub.unsubscribe();
+  });
+
+  return { get value() { return value; } };
 }
 
 export function useContentmentTrend(days: number) {
