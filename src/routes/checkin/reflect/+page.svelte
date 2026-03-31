@@ -31,28 +31,28 @@
 
   <div
     class="w-full aspect-square rounded-2xl overflow-hidden relative cursor-pointer select-none shadow-lg"
-    style="background: linear-gradient(160deg, #d6e6f5 0%, #a8c8e8 40%, #8bb8de 70%, #7aaed4 100%)"
+    style="background: linear-gradient(160deg, #5a8da6 0%, #3E6178 40%, #345568 70%, #2b4757 100%)"
     role="button"
     tabindex="0"
     onpointerdown={handleTap}
   >
     <!-- UP / DOWN labels -->
-    <span class="absolute top-3 left-1/2 -translate-x-1/2 font-display text-sm font-bold text-ink-slate/80">UP</span>
-    <span class="absolute bottom-3 left-1/2 -translate-x-1/2 font-display text-sm font-bold text-ink-slate/80">DOWN</span>
+    <span class="absolute top-3 left-1/2 -translate-x-1/2 font-display text-sm font-bold text-white/80">UP</span>
+    <span class="absolute bottom-3 left-1/2 -translate-x-1/2 font-display text-sm font-bold text-white/80">DOWN</span>
 
     <!-- Axis labels -->
-    <span class="absolute left-6 top-1/2 -translate-y-1/2 font-display text-sm font-bold text-ink-slate/80">
+    <span class="absolute left-6 top-1/2 -translate-y-1/2 font-display text-sm font-bold text-white/80">
       Muted
     </span>
-    <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-display text-sm font-bold text-ink-slate/80">
+    <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-display text-sm font-bold text-white/80">
       Regulated
     </span>
-    <span class="absolute right-6 top-1/2 -translate-y-1/2 font-display text-sm font-bold text-ink-slate/80">
+    <span class="absolute right-6 top-1/2 -translate-y-1/2 font-display text-sm font-bold text-white/80">
       Loud
     </span>
 
     <!-- Floating "Just REAL" -->
-    <div class="just-real absolute font-display font-bold text-ink-slate text-center leading-tight">
+    <div class="just-real absolute font-display font-bold text-white text-center leading-tight">
       <span class="text-sm">Just</span><br />
       <span class="text-lg tracking-wide">REAL</span>
     </div>
