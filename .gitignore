@@ -9,6 +9,6 @@ vite.config.ts.timestamp-*
 *.log
 .DS_Store
 .claude/
-.planning/
+# .planning/
 android/
 ios/
