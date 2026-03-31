@@ -31,4 +31,7 @@ export const WHEN_TO_USE: string[] = [
   'When you feel overwhelmed',
   'While waiting',
   'After lunch',
+  'Celebrating a win',
+  'Gratitude break',
+  'Self care',
 ];
