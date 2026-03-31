@@ -76,6 +76,14 @@ export function useCheckInFrequency(days: number) {
   );
 }
 
+export function useUnlockedStepCount() {
+  return useLiveQuery(async () => {
+    const allCheckIns = await db.checkIns.toArray();
+    const uniqueDays = new Set(allCheckIns.map((c) => c.date));
+    return Math.min(uniqueDays.size, 7);
+  });
+}
+
 export function useTodayPromptStatus() {
   const today = format(new Date(), 'yyyy-MM-dd');
   return useLiveQuery(() => db.dailyPrompts.where('date').equals(today).first());
