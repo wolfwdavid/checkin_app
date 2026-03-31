@@ -27,6 +27,7 @@
   import { dailyPromptStore } from '$lib/stores/daily-prompt-store';
   import { db } from '$lib/db/database';
 
+
   function getGreeting(): string {
     const hour = new Date().getHours();
     if (hour < 12) return 'Good morning';
@@ -99,16 +100,16 @@
   <SkippedBanner />
 
   <!-- Greeting (HOME-01) -->
-  <div class="flex items-center justify-between">
-    <div>
+  <div>
+    <div class="flex items-center gap-2">
       <h1 class="font-heading text-2xl text-ink-slate">
         {getGreeting()}
       </h1>
-      <p class="mt-1 font-body text-sm text-muted-slate">
-        Ready for your daily reset?
-      </p>
+      <img src="/check-in-logo.png" alt="C.H.E.C.K.-I.N. logo" class="w-10 h-10 object-contain shrink-0" />
     </div>
-    <img src="{base}/check-in-logo.png" alt="C.H.E.C.K.-I.N. logo" class="w-12 h-12 object-contain" />
+    <p class="mt-1 font-body text-sm text-muted-slate">
+      Ready for your daily reset?
+    </p>
   </div>
 
   <!-- Start Check-In CTA (HOME-01, CHKN-01) -->
