@@ -108,7 +108,7 @@
       <img src="{base}/check-in-logo.png" alt="C.H.E.C.K.-I.N. logo" class="w-[168px] h-[168px] object-contain shrink-0 ml-auto" />
     </div>
     <p class="mt-1 font-body text-sm text-muted-slate">
-      Ready for your daily reset?
+      Ready for your rest?
     </p>
   </div>
 
