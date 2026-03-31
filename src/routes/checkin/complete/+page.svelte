@@ -31,10 +31,10 @@
 
   <div class="w-full flex flex-col gap-3 mt-4" in:fade={{ duration: 400, delay: 800 }}>
     <button
-      onclick={() => goto(`${base}/checkin/reflect/`)}
+      onclick={() => goto(`${base}/checkin/confirm/`)}
       class="w-full py-4 rounded-card bg-harbor-blue text-white font-display text-lg"
     >
-      How am I feeling?
+      Save my reflection
     </button>
     <button
       onclick={() => goto(`${base}/`)}

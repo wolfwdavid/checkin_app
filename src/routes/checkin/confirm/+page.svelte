@@ -1,14 +1,14 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { base } from '$app/paths';
-  import { page } from '$app/state';
   import { fade } from 'svelte/transition';
   import { checkinStore } from '$lib/stores/checkin-store';
   import { saveGuidedCheckIn } from '$lib/utils/checkin-persistence';
   import { get } from 'svelte/store';
 
-  const contentment = Number(page.url.searchParams.get('contentment')) || 3;
-  const focus = Number(page.url.searchParams.get('focus')) || 3;
+  const storeState = get(checkinStore);
+  const contentment = storeState.contentment;
+  const focus = storeState.focus;
 
   let note = $state('');
   let saving = $state(false);
@@ -16,8 +16,8 @@
 
   async function handleSave() {
     saving = true;
-    const storeState = get(checkinStore);
-    const responsesArray = Array.from(storeState.responses.values());
+    const current = get(checkinStore);
+    const responsesArray = Array.from(current.responses.values());
     await saveGuidedCheckIn(responsesArray, contentment, focus, note || undefined);
     checkinStore.reset();
     saved = true;

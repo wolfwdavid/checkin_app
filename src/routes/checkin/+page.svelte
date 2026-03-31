@@ -1,62 +1,83 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { base } from '$app/paths';
-  import { METHOD_STEPS } from '$lib/content/method-steps';
-  import {
-    LockKeyhole,
-    Wind,
-    ArrowDown,
-    Sparkles,
-    Heart,
-    Lightbulb,
-    ArrowRightCircle,
-  } from 'lucide-svelte';
+  import { scale } from 'svelte/transition';
+  import { checkinStore } from '$lib/stores/checkin-store';
 
-  const ICON_MAP: Record<string, typeof LockKeyhole> = {
-    'keyhole': LockKeyhole,
-    wind: Wind,
-    'arrow-down': ArrowDown,
-    sparkles: Sparkles,
-    heart: Heart,
-    lightbulb: Lightbulb,
-    'arrow-right-circle': ArrowRightCircle,
-  };
+  let tapPosition = $state<{ x: number; y: number } | null>(null);
+  let values = $state<{ contentment: number; focus: number } | null>(null);
+
+  function handleTap(e: PointerEvent) {
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const y = Math.max(0, Math.min(1, 1 - (e.clientY - rect.top) / rect.height));
+    const focus = Math.round(x * 4) + 1;
+    const contentment = Math.round(y * 4) + 1;
+    tapPosition = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    values = { contentment, focus };
+  }
+
+  function handleContinue() {
+    if (!values) return;
+    checkinStore.setContentment(values.contentment, values.focus);
+    goto(`${base}/checkin/overview/`);
+  }
 </script>
 
 <div class="px-5 py-6 flex flex-col gap-4">
-  <h1 class="font-display text-2xl text-harbor-blue text-center">
-    The 7 Steps
-  </h1>
-  <p class="font-body text-sm text-muted-slate text-center">
-    A quick look at each step before you begin
-  </p>
+  <h2 class="font-display text-xl text-harbor-blue text-center">
+    Tap where you are right now
+  </h2>
 
-  <div class="flex flex-col gap-3 mt-2">
-    {#each METHOD_STEPS as step}
-      {@const Icon = ICON_MAP[step.iconKey]}
-      <div class="rounded-card bg-white shadow-card p-4 flex items-start gap-3">
-        <div class="w-8 h-8 rounded-full bg-harbor-blue text-white flex items-center justify-center font-body text-sm font-extrabold shrink-0">
-          {step.letter}
-        </div>
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center gap-2">
-            {#if Icon}
-              <Icon class="w-4 h-4 text-harbor-blue shrink-0" />
-            {/if}
-            <span class="font-display text-base text-ink-slate">{step.name}</span>
-          </div>
-          <p class="font-body text-sm text-muted-slate mt-0.5">{step.headline}</p>
-          <p class="font-body text-xs text-muted-slate/80 mt-1 leading-relaxed">{step.body}</p>
-        </div>
+  <div
+    class="w-full aspect-square rounded-card overflow-hidden relative cursor-pointer select-none"
+    style="background: linear-gradient(135deg, #B8D4E3 0%, #E8D5B7 100%)"
+    role="button"
+    tabindex="0"
+    onpointerdown={handleTap}
+  >
+    <span class="absolute top-2 right-3 text-xs text-muted-slate/70">
+      Centered + Focused
+    </span>
+    <span class="absolute bottom-2 left-3 text-xs text-muted-slate/70">
+      Low
+    </span>
+
+    <span
+      class="absolute left-1 top-1/2 -translate-y-1/2 text-xs text-muted-slate/70"
+      style="writing-mode: vertical-lr; transform: rotate(180deg) translateX(50%)"
+    >
+      Contentment
+    </span>
+
+    <span class="absolute bottom-2 left-1/2 -translate-x-1/2 text-xs text-muted-slate/70">
+      Focus
+    </span>
+
+    {#if tapPosition && values}
+      <div
+        class="absolute w-10 h-10 rounded-full bg-harbor-blue flex items-center justify-center shadow-lg"
+        style="left: {tapPosition.x - 20}px; top: {tapPosition.y - 20}px"
+        in:scale={{ start: 0, duration: 200 }}
+      >
+        <span class="text-white text-xs font-display font-bold">
+          {values.contentment}/{values.focus}
+        </span>
       </div>
-    {/each}
+    {/if}
   </div>
 
+  {#if values}
+    <div class="text-center text-sm text-muted-slate">
+      Contentment: {values.contentment}/5 &middot; Focus: {values.focus}/5
+    </div>
+  {/if}
+
   <button
-    type="button"
-    onclick={() => goto(`${base}/checkin/guided/`)}
-    class="mt-4 w-full rounded-card bg-harbor-blue text-white py-3 font-display text-base hover:bg-harbor-blue/90 transition-colors"
+    onclick={handleContinue}
+    disabled={!values}
+    class="w-full py-4 rounded-card bg-harbor-blue text-white font-display text-lg disabled:opacity-40 disabled:cursor-not-allowed"
   >
-    Begin Check-In
+    Continue
   </button>
 </div>

@@ -5,6 +5,8 @@ interface CheckInSessionState {
   currentStep: number;
   direction: number;
   responses: Map<string, StepResponse>;
+  contentment: number;
+  focus: number;
 }
 
 function createCheckInStore() {
@@ -12,6 +14,8 @@ function createCheckInStore() {
     currentStep: 0,
     direction: 1,
     responses: new Map(),
+    contentment: 3,
+    focus: 3,
   });
 
   return {
@@ -30,7 +34,9 @@ function createCheckInStore() {
         next.set(stepId, response);
         return { ...s, responses: next };
       }),
-    reset: () => set({ currentStep: 0, direction: 1, responses: new Map() }),
+    setContentment: (contentment: number, focus: number) =>
+      update((s) => ({ ...s, contentment, focus })),
+    reset: () => set({ currentStep: 0, direction: 1, responses: new Map(), contentment: 3, focus: 3 }),
   };
 }
 
