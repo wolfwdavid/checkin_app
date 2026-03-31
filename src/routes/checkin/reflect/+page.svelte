@@ -2,6 +2,7 @@
   import { goto } from '$app/navigation';
   import { base } from '$app/paths';
   import { scale } from 'svelte/transition';
+  import { checkinStore } from '$lib/stores/checkin-store';
 
   let tapPosition = $state<{ x: number; y: number } | null>(null);
   let values = $state<{ contentment: number; focus: number } | null>(null);
@@ -18,7 +19,8 @@
 
   function handleContinue() {
     if (!values) return;
-    goto(`${base}/checkin/confirm/?contentment=${values.contentment}&focus=${values.focus}`);
+    checkinStore.setContentment(values.contentment, values.focus);
+    goto(`${base}/checkin/overview/`);
   }
 </script>
 

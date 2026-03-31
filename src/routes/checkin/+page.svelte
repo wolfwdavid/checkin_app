@@ -20,7 +20,7 @@
   function handleContinue() {
     if (!values) return;
     checkinStore.setContentment(values.contentment, values.focus);
-    goto(`${base}/checkin/overview/`);
+    goto(`${base}/checkin/audio/`);
   }
 </script>
 
