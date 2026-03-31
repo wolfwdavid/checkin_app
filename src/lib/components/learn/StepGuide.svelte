@@ -1,26 +1,42 @@
 <script lang="ts">
   import { METHOD_STEPS } from '$lib/content/method-steps';
+  import {
+    LockKeyhole,
+    Wind,
+    ArrowDown,
+    Sparkles,
+    Heart,
+    Lightbulb,
+    ArrowRightCircle,
+  } from 'lucide-svelte';
+
+  const ICON_MAP: Record<string, typeof LockKeyhole> = {
+    'keyhole': LockKeyhole,
+    wind: Wind,
+    'arrow-down': ArrowDown,
+    sparkles: Sparkles,
+    heart: Heart,
+    lightbulb: Lightbulb,
+    'arrow-right-circle': ArrowRightCircle,
+  };
 </script>
 
-<div class="divide-y divide-mist-sage">
+<div class="flex flex-col gap-3 mt-2">
   {#each METHOD_STEPS as step (step.id)}
-    <div data-testid="step-{step.id}" class="flex gap-4 py-4">
-      <!-- Letter circle -->
-      <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sand-gold">
-        <span class="font-heading text-base font-semibold text-harbor-blue">
-          {step.letter}
-        </span>
+    {@const Icon = ICON_MAP[step.iconKey]}
+    <div data-testid="step-{step.id}" class="rounded-card bg-white shadow-card p-4 flex items-start gap-3">
+      <div class="w-8 h-8 rounded-full bg-harbor-blue text-white flex items-center justify-center font-body text-sm font-extrabold shrink-0">
+        {step.letter}
       </div>
-
-      <!-- Step content -->
-      <div class="min-w-0">
-        <p class="font-body text-base text-ink-slate">{step.name}</p>
-        <p class="font-body text-[13px] italic text-muted-slate">
-          {step.headline}
-        </p>
-        <p class="mt-1 font-body text-base leading-relaxed text-muted-slate">
-          {step.body}
-        </p>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2">
+          {#if Icon}
+            <Icon class="w-4 h-4 text-harbor-blue shrink-0" />
+          {/if}
+          <span class="font-display text-base text-ink-slate">{step.name}</span>
+        </div>
+        <p class="font-body text-sm text-muted-slate mt-0.5">{step.headline}</p>
+        <p class="font-body text-xs text-muted-slate/80 mt-1 leading-relaxed">{step.body}</p>
       </div>
     </div>
   {/each}
