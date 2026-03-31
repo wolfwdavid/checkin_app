@@ -105,7 +105,7 @@
       <h1 class="font-heading text-2xl text-ink-slate">
         {getGreeting()}
       </h1>
-      <img src="/check-in-logo.png" alt="C.H.E.C.K.-I.N. logo" class="w-10 h-10 object-contain shrink-0" />
+      <img src="{base}/check-in-logo.png" alt="C.H.E.C.K.-I.N. logo" class="w-10 h-10 object-contain shrink-0" />
     </div>
     <p class="mt-1 font-body text-sm text-muted-slate">
       Ready for your daily reset?
