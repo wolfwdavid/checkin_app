@@ -64,7 +64,7 @@
 </script>
 
 <div class="px-5 py-6 flex flex-col gap-4">
-  <h2 class="font-display text-xl text-harbor-blue text-center">
+  <h2 class="font-heading text-xl text-harbor-blue text-center">
     Drag how you feel. Double-tap to check in.
   </h2>
 
