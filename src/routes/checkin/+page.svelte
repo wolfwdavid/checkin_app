@@ -19,8 +19,8 @@
   // Derive values from "Now State" position
   let values = $derived.by(() => {
     if (!nowMoved) return null;
-    const focus = Math.round(nowX * 4) + 1;
-    const contentment = Math.round((1 - nowY) * 4) + 1;
+    const focus = Math.round(nowX * 49) + 1;
+    const contentment = Math.round((1 - nowY) * 49) + 1;
     return { contentment, focus };
   });
 
@@ -105,7 +105,7 @@
       class="draggable absolute z-20 pointer-events-none"
       style="left: {realX * 100}%; top: {realY * 100}%; transform: translate(-50%, -50%)"
     >
-      <div class="cloud"></div>
+      <div class="fluffy-cloud"></div>
       <div class="relative font-display font-bold text-ink-slate text-center leading-tight">
         <span class="text-sm">Just</span><br />
         <span class="text-lg tracking-wide">REAL</span>
@@ -127,7 +127,7 @@
 
   {#if values}
     <div class="text-center text-sm text-muted-slate">
-      Energy: {values.contentment}/5 &middot; Intensity: {values.focus}/5
+      Energy: {values.contentment}/50 &middot; Intensity: {values.focus}/50
     </div>
   {/if}
 
@@ -143,15 +143,6 @@
 <style>
   .draggable {
     transition: left 0.05s linear, top 0.05s linear;
-  }
-
-  .cloud {
-    position: absolute;
-    inset: -18px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.4) 50%, transparent 70%);
-    filter: blur(6px);
-    pointer-events: none;
   }
 
   .fluffy-cloud {
