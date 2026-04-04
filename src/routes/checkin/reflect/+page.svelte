@@ -156,14 +156,37 @@
 
   .fluffy-cloud {
     position: absolute;
-    inset: -24px;
-    border-radius: 50%;
-    background:
-      radial-gradient(ellipse 60% 50% at 50% 50%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.5) 40%, transparent 70%),
-      radial-gradient(ellipse 40% 35% at 30% 40%, rgba(255,255,255,0.7) 0%, transparent 60%),
-      radial-gradient(ellipse 40% 35% at 70% 40%, rgba(255,255,255,0.7) 0%, transparent 60%),
-      radial-gradient(ellipse 50% 30% at 50% 30%, rgba(255,255,255,0.6) 0%, transparent 60%);
-    filter: blur(4px);
+    inset: -32px;
     pointer-events: none;
+  }
+
+  .fluffy-cloud::before,
+  .fluffy-cloud::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+  }
+
+  .fluffy-cloud::before {
+    inset: 4px;
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 50%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.5) 45%, transparent 70%),
+      radial-gradient(circle 28px at 25% 35%, rgba(255,255,255,0.85) 0%, transparent 65%),
+      radial-gradient(circle 28px at 75% 35%, rgba(255,255,255,0.85) 0%, transparent 65%),
+      radial-gradient(circle 24px at 20% 60%, rgba(255,255,255,0.7) 0%, transparent 60%),
+      radial-gradient(circle 24px at 80% 60%, rgba(255,255,255,0.7) 0%, transparent 60%),
+      radial-gradient(circle 30px at 50% 25%, rgba(255,255,255,0.8) 0%, transparent 60%),
+      radial-gradient(circle 22px at 40% 70%, rgba(255,255,255,0.6) 0%, transparent 55%),
+      radial-gradient(circle 22px at 60% 70%, rgba(255,255,255,0.6) 0%, transparent 55%);
+    filter: blur(3px);
+  }
+
+  .fluffy-cloud::after {
+    inset: -4px;
+    background:
+      radial-gradient(ellipse 80% 65% at 50% 50%, rgba(255,255,255,0.4) 0%, transparent 60%),
+      radial-gradient(circle 34px at 30% 40%, rgba(255,255,255,0.3) 0%, transparent 55%),
+      radial-gradient(circle 34px at 70% 40%, rgba(255,255,255,0.3) 0%, transparent 55%);
+    filter: blur(8px);
   }
 </style>
