@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { base } from '$app/paths';
   import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
   import ReminderSettings from '$lib/components/settings/ReminderSettings.svelte';
   import LoggingPreferences from '$lib/components/settings/LoggingPreferences.svelte';
@@ -9,7 +10,10 @@
 </script>
 
 <div class="px-5 py-6 pb-24 space-y-8">
-  <h1 class="font-heading text-2xl text-ink-slate">Settings</h1>
+  <div class="flex items-center gap-2">
+    <h1 class="font-heading text-2xl text-ink-slate">Settings</h1>
+    <img src="{base}/check-in-logo.png" alt="C.H.E.C.K.-I.N. logo" class="w-10 h-10 object-contain shrink-0 ml-auto" />
+  </div>
 
   <SettingsSection title="Reminders">
     <ReminderSettings />

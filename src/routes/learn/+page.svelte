@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { base } from '$app/paths';
   import {
     TEACHING_VIDEO_ID,
     TEACHING_VIDEO_TITLE,
@@ -12,9 +13,12 @@
 
 <div class="px-5 py-6 pb-24 space-y-6">
   <!-- Screen title -->
-  <h1 class="font-heading text-2xl text-ink-slate">
-    Learn the method
-  </h1>
+  <div class="flex items-center gap-2">
+    <h1 class="font-heading text-2xl text-ink-slate">
+      Learn the method
+    </h1>
+    <img src="{base}/check-in-logo.png" alt="C.H.E.C.K.-I.N. logo" class="w-10 h-10 object-contain shrink-0 ml-auto" />
+  </div>
 
   <!-- Simone's teaching video (LERN-01) -->
   <VideoCard
