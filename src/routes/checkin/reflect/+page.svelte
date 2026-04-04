@@ -156,7 +156,7 @@
 
   .fluffy-cloud {
     position: absolute;
-    inset: -32px;
+    inset: -42px;
     pointer-events: none;
   }
 
