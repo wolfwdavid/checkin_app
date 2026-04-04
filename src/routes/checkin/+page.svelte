@@ -1,59 +1,65 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { base } from '$app/paths';
-  import { scale } from 'svelte/transition';
   import { checkinStore } from '$lib/stores/checkin-store';
 
   let gridEl: HTMLDivElement;
-  let tapPosition = $state<{ x: number; y: number } | null>(null);
-  let values = $state<{ contentment: number; focus: number } | null>(null);
 
   // Draggable "Just REAL" state
   let realX = $state(0.7);
   let realY = $state(0.22);
-  let dragging = $state(false);
 
-  let lastTapTime = 0;
+  // Draggable "Now State" state
+  let nowX = $state(0.3);
+  let nowY = $state(0.75);
+  let nowMoved = $state(false);
+
+  let activeTarget: 'real' | 'now' | null = $state(null);
+
+  // Derive values from "Now State" position
+  let values = $derived.by(() => {
+    if (!nowMoved) return null;
+    const focus = Math.round(nowX * 4) + 1;
+    const contentment = Math.round((1 - nowY) * 4) + 1;
+    return { contentment, focus };
+  });
 
   function handlePointerDown(e: PointerEvent) {
     const rect = gridEl.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
 
-    // Check if near "Just REAL" — start drag
-    if (Math.abs(px - realX) < 0.15 && Math.abs(py - realY) < 0.15) {
-      dragging = true;
-      gridEl.setPointerCapture(e.pointerId);
-      return;
-    }
+    // Check which element is closer
+    const distReal = Math.hypot(px - realX, py - realY);
+    const distNow = Math.hypot(px - nowX, py - nowY);
 
-    // Double tap detection
-    const now = Date.now();
-    if (now - lastTapTime < 350) {
-      placeMarker(e);
+    if (distNow < 0.15 && distNow <= distReal) {
+      activeTarget = 'now';
+      gridEl.setPointerCapture(e.pointerId);
+    } else if (distReal < 0.15) {
+      activeTarget = 'real';
+      gridEl.setPointerCapture(e.pointerId);
     }
-    lastTapTime = now;
   }
 
   function handlePointerMove(e: PointerEvent) {
-    if (!dragging) return;
+    if (!activeTarget) return;
     const rect = gridEl.getBoundingClientRect();
-    realX = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / rect.width));
-    realY = Math.max(0.05, Math.min(0.95, (e.clientY - rect.top) / rect.height));
+    const x = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / rect.width));
+    const y = Math.max(0.05, Math.min(0.95, (e.clientY - rect.top) / rect.height));
+
+    if (activeTarget === 'real') {
+      realX = x;
+      realY = y;
+    } else {
+      nowX = x;
+      nowY = y;
+      nowMoved = true;
+    }
   }
 
   function handlePointerUp() {
-    dragging = false;
-  }
-
-  function placeMarker(e: PointerEvent) {
-    const rect = gridEl.getBoundingClientRect();
-    const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const y = Math.max(0, Math.min(1, 1 - (e.clientY - rect.top) / rect.height));
-    const focus = Math.round(x * 4) + 1;
-    const contentment = Math.round(y * 4) + 1;
-    tapPosition = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    values = { contentment, focus };
+    activeTarget = null;
   }
 
   function handleContinue() {
@@ -65,7 +71,7 @@
 
 <div class="px-5 py-6 flex flex-col gap-4">
   <h2 class="font-heading text-xl text-harbor-blue text-center">
-    Drag how you feel. Double-tap to check in.
+    Drag to where you are right now
   </h2>
 
   <div
@@ -96,7 +102,7 @@
 
     <!-- Draggable "Just REAL" with white cloud -->
     <div
-      class="just-real absolute z-20 pointer-events-none"
+      class="draggable absolute z-20 pointer-events-none"
       style="left: {realX * 100}%; top: {realY * 100}%; transform: translate(-50%, -50%)"
     >
       <div class="cloud"></div>
@@ -106,18 +112,17 @@
       </div>
     </div>
 
-    <!-- Double-tap marker -->
-    {#if tapPosition && values}
-      <div
-        class="absolute w-10 h-10 rounded-full bg-white/90 flex items-center justify-center shadow-lg z-10"
-        style="left: {tapPosition.x - 20}px; top: {tapPosition.y - 20}px"
-        in:scale={{ start: 0, duration: 200 }}
-      >
-        <span class="text-harbor-blue text-xs font-display font-bold">
-          {values.contentment}/{values.focus}
-        </span>
+    <!-- Draggable "Now State" with fluffy cloud -->
+    <div
+      class="draggable absolute z-20 pointer-events-none"
+      style="left: {nowX * 100}%; top: {nowY * 100}%; transform: translate(-50%, -50%)"
+    >
+      <div class="fluffy-cloud"></div>
+      <div class="relative font-display font-bold text-ink-slate text-center leading-tight">
+        <span class="text-sm">Now</span><br />
+        <span class="text-lg tracking-wide">State</span>
       </div>
-    {/if}
+    </div>
   </div>
 
   {#if values}
@@ -136,7 +141,7 @@
 </div>
 
 <style>
-  .just-real {
+  .draggable {
     transition: left 0.05s linear, top 0.05s linear;
   }
 
@@ -146,6 +151,19 @@
     border-radius: 50%;
     background: radial-gradient(circle, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.4) 50%, transparent 70%);
     filter: blur(6px);
+    pointer-events: none;
+  }
+
+  .fluffy-cloud {
+    position: absolute;
+    inset: -24px;
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 50%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.5) 40%, transparent 70%),
+      radial-gradient(ellipse 40% 35% at 30% 40%, rgba(255,255,255,0.7) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 35% at 70% 40%, rgba(255,255,255,0.7) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 30% at 50% 30%, rgba(255,255,255,0.6) 0%, transparent 60%);
+    filter: blur(4px);
     pointer-events: none;
   }
 </style>
