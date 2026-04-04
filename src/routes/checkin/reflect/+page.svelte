@@ -9,7 +9,7 @@
   let realX = $state(0.7);
   let realY = $state(0.22);
 
-  // Draggable "Now State" state
+  // Draggable "Checked In State" state
   let nowX = $state(0.3);
   let nowY = $state(0.75);
   let nowMoved = $state(false);
@@ -71,8 +71,17 @@
 
 <div class="px-5 py-6 flex flex-col gap-4">
   <h2 class="font-heading text-xl text-harbor-blue text-center">
-    Drag to where you are right now
+    How do you feel after checking in?
   </h2>
+
+  <div class="text-center space-y-1">
+    <p class="font-body text-xs text-muted-slate">
+      <strong>Just REAL</strong> — where you wish to be
+    </p>
+    <p class="font-body text-xs text-muted-slate">
+      <strong>Checked In</strong> — where you are now, post check-in
+    </p>
+  </div>
 
   <div
     bind:this={gridEl}
@@ -112,15 +121,15 @@
       </div>
     </div>
 
-    <!-- Draggable "Now State" with fluffy cloud -->
+    <!-- Draggable "Checked In State" with fluffy cloud -->
     <div
       class="draggable absolute z-20 pointer-events-none"
       style="left: {nowX * 100}%; top: {nowY * 100}%; transform: translate(-50%, -50%)"
     >
       <div class="fluffy-cloud"></div>
       <div class="relative font-display font-bold text-ink-slate text-center leading-tight">
-        <span class="text-sm">Now</span><br />
-        <span class="text-lg tracking-wide">State</span>
+        <span class="text-sm">Checked</span><br />
+        <span class="text-lg tracking-wide">In</span>
       </div>
     </div>
   </div>

@@ -136,7 +136,7 @@
     disabled={!values}
     class="w-full py-4 rounded-card bg-harbor-blue text-white font-display text-lg disabled:opacity-40 disabled:cursor-not-allowed"
   >
-    Continue
+    Continue to Check-In
   </button>
 </div>
 
