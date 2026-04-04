@@ -119,7 +119,7 @@
     >
       <div class="fluffy-cloud"></div>
       <div class="relative font-display font-bold text-ink-slate text-center leading-tight">
-        <span class="text-sm">Now</span><br />
+        <span class="text-sm">New</span><br />
         <span class="text-lg tracking-wide">State</span>
       </div>
     </div>
