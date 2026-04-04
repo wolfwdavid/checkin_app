@@ -12,7 +12,7 @@
 <div class="px-5 py-6 pb-24 space-y-8">
   <div class="flex items-center gap-2">
     <h1 class="font-heading text-2xl text-ink-slate">Settings</h1>
-    <img src="{base}/check-in-logo.png" alt="C.H.E.C.K.-I.N. logo" class="w-10 h-10 object-contain shrink-0 ml-auto" />
+    <img src="{base}/check-in-logo.png" alt="C.H.E.C.K.-I.N. logo" class="w-[168px] h-[168px] object-contain shrink-0 ml-auto" />
   </div>
 
   <SettingsSection title="Reminders">

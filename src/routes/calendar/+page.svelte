@@ -75,7 +75,7 @@
     <h1 class="font-display text-[26px] font-semibold text-ink-slate">
       {viewMode === 'calendar' ? 'Your Journey' : 'Your Trends'}
     </h1>
-    <img src="{base}/check-in-logo.png" alt="C.H.E.C.K.-I.N. logo" class="w-10 h-10 object-contain shrink-0 ml-auto" />
+    <img src="{base}/check-in-logo.png" alt="C.H.E.C.K.-I.N. logo" class="w-[168px] h-[168px] object-contain shrink-0 ml-auto" />
   </div>
 
   <!-- View toggle -->
