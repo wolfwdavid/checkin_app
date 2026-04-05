@@ -72,7 +72,7 @@
 <div class="px-4 pt-6 pb-4">
   <!-- Screen title -->
   <div class="flex items-center gap-2 mb-4">
-    <h1 class="font-display text-[26px] font-semibold text-ink-slate">
+    <h1 class="font-heading text-[26px] font-semibold text-ink-slate">
       {viewMode === 'calendar' ? 'Your Journey' : 'Your Trends'}
     </h1>
     <img src="{base}/check-in-logo.png" alt="C.H.E.C.K.-I.N. logo" class="w-[168px] h-[168px] object-contain shrink-0 ml-auto" />

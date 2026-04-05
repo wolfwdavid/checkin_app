@@ -84,7 +84,7 @@
   <div class="rounded-card bg-white/60 px-4 py-3 text-xs text-ink-slate space-y-1.5 font-body">
     <p><span class="font-bold">Just REAL</span> — your most aligned wish state</p>
     <p><span class="font-bold">Now State</span> (faded) — where you started, before check-in</p>
-    <p><span class="font-bold">3. Drop "New State"</span> — where you are post check-in</p>
+    <p><span class="font-bold">Drop "New State"</span> — where you are post check-in</p>
   </div>
 
   <div
