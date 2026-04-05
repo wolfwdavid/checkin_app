@@ -238,21 +238,6 @@
               {/each}
             </div>
           </div>
-          <div class="flex items-center justify-between px-6 mt-6">
-            <p class="font-body text-sm text-ink-slate pr-4">Share anonymous usage data to help improve the method</p>
-            <button
-              onclick={() => onboardingStore.setResearchDataOptIn(!$onboardingStore.researchDataOptIn)}
-              class="relative w-12 h-7 rounded-full shrink-0 transition-colors {$onboardingStore.researchDataOptIn ? 'bg-harbor-blue' : 'bg-mist-sage'}"
-              role="switch"
-              aria-checked={$onboardingStore.researchDataOptIn}
-            >
-              <div
-                class="absolute top-1 w-5 h-5 rounded-full bg-white shadow-card transition-all duration-200"
-                style="left: {$onboardingStore.researchDataOptIn ? 26 : 4}px"
-              ></div>
-            </button>
-          </div>
-          <p class="font-body text-xs text-muted-slate px-6 mt-2">This helps Simone understand how the method is used. No personal data is ever collected.</p>
           <div class="flex-1"></div>
           <OnboardingNav onNext={() => onboardingStore.next()} onBack={() => onboardingStore.back()} onSkip={skipAll} showBack={true} nextLabel="Finish" />
         </div>

@@ -25,7 +25,7 @@ export function swipeable(
     const velocity = Math.abs(dx) / dt;
     if (velocity < 0.3) return;
 
-    if (dx > 0) onNext();
+    if (dx < 0) onNext();
     else onBack();
   }
 

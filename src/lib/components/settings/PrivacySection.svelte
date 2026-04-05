@@ -1,19 +1,9 @@
 <script lang="ts">
   import { ChevronDown } from 'lucide-svelte';
   import { slide } from 'svelte/transition';
-  import { useLiveQuery } from '$lib/hooks/dexie.svelte';
-  import { db } from '$lib/db/database';
   import { NO_COLLECTION_LIST } from '$lib/content/privacy-details';
-  import Toggle from './Toggle.svelte';
 
   let expanded = $state(false);
-
-  const researchPref = useLiveQuery(() => db.preferences.get('researchDataOptIn'));
-  let researchOptIn = $derived((researchPref.value?.value as boolean) ?? false);
-
-  async function handleResearchToggle(checked: boolean) {
-    await db.preferences.put({ key: 'researchDataOptIn', value: checked });
-  }
 </script>
 
 <button
@@ -40,9 +30,3 @@
   </div>
 {/if}
 
-<Toggle
-  label="Anonymous research data"
-  description="Share anonymized usage patterns to help improve the method"
-  checked={researchOptIn}
-  onChange={handleResearchToggle}
-/>

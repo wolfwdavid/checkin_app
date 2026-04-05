@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { goto } from '$app/navigation';
+  import { base } from '$app/paths';
   import { exportAsJSON, exportAsCSV } from '$lib/utils/data-export';
   import DeleteConfirmModal from './DeleteConfirmModal.svelte';
   import { db } from '$lib/db/database';
@@ -27,7 +29,7 @@
   async function handleDeleteAll() {
     await db.delete();
     await db.open();
-    window.location.href = '/onboarding';
+    goto(`${base}/onboarding/`, { replaceState: true });
   }
 </script>
 
