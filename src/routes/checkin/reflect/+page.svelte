@@ -1,26 +1,34 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { base } from '$app/paths';
+  import { get } from 'svelte/store';
   import { checkinStore } from '$lib/stores/checkin-store';
 
   let gridEl: HTMLDivElement;
 
-  // Draggable "Just REAL" state
-  let realX = $state(0.7);
-  let realY = $state(0.22);
+  // Read saved positions from the first grid
+  const initial = get(checkinStore);
 
-  // Draggable "Checked In State" state
-  let nowX = $state(0.3);
-  let nowY = $state(0.75);
-  let nowMoved = $state(false);
+  // "Just REAL" — keep position from first grid, still draggable
+  let realX = $state(initial.justRealPosition?.x ?? 0.7);
+  let realY = $state(initial.justRealPosition?.y ?? 0.22);
 
-  let activeTarget: 'real' | 'now' | null = $state(null);
+  // Previous "Now State" shown as a read-only ghost marker
+  const prevNowX = initial.nowStatePosition?.x ?? null;
+  const prevNowY = initial.nowStatePosition?.y ?? null;
 
-  // Derive values from "Now State" position
+  // Draggable "New State" (post check-in)
+  let newX = $state(0.5);
+  let newY = $state(0.5);
+  let newMoved = $state(false);
+
+  let activeTarget: 'real' | 'new' | null = $state(null);
+
+  // Derive values from "New State" position
   let values = $derived.by(() => {
-    if (!nowMoved) return null;
-    const focus = Math.round(nowX * 49) + 1;
-    const contentment = Math.round((1 - nowY) * 49) + 1;
+    if (!newMoved) return null;
+    const focus = Math.round(newX * 49) + 1;
+    const contentment = Math.round((1 - newY) * 49) + 1;
     return { contentment, focus };
   });
 
@@ -29,12 +37,11 @@
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
 
-    // Check which element is closer
     const distReal = Math.hypot(px - realX, py - realY);
-    const distNow = Math.hypot(px - nowX, py - nowY);
+    const distNew = Math.hypot(px - newX, py - newY);
 
-    if (distNow < 0.15 && distNow <= distReal) {
-      activeTarget = 'now';
+    if (distNew < 0.15 && distNew <= distReal) {
+      activeTarget = 'new';
       gridEl.setPointerCapture(e.pointerId);
     } else if (distReal < 0.15) {
       activeTarget = 'real';
@@ -52,9 +59,9 @@
       realX = x;
       realY = y;
     } else {
-      nowX = x;
-      nowY = y;
-      nowMoved = true;
+      newX = x;
+      newY = y;
+      newMoved = true;
     }
   }
 
@@ -74,13 +81,10 @@
     How do you feel after checking in?
   </h2>
 
-  <div class="text-center space-y-1">
-    <p class="font-body text-xs text-muted-slate">
-      <strong>Just REAL</strong> — where you wish to be
-    </p>
-    <p class="font-body text-xs text-muted-slate">
-      <strong>Checked In</strong> — where you are now, post check-in
-    </p>
+  <div class="rounded-card bg-white/60 px-4 py-3 text-xs text-ink-slate space-y-1.5 font-body">
+    <p><span class="font-bold">Just REAL</span> — your most aligned wish state</p>
+    <p><span class="font-bold">Now State</span> (faded) — where you started, before check-in</p>
+    <p><span class="font-bold">3. Drop "New State"</span> — where you are post check-in</p>
   </div>
 
   <div
@@ -109,6 +113,20 @@
       Loud
     </span>
 
+    <!-- Previous "Now State" marker (faded, non-interactive) -->
+    {#if prevNowX !== null && prevNowY !== null}
+      <div
+        class="absolute z-10 pointer-events-none opacity-40"
+        style="left: {prevNowX * 100}%; top: {prevNowY * 100}%; transform: translate(-50%, -50%)"
+      >
+        <div class="fluffy-cloud"></div>
+        <div class="relative font-display font-bold text-ink-slate text-center leading-tight">
+          <span class="text-sm">Now</span><br />
+          <span class="text-lg tracking-wide">State</span>
+        </div>
+      </div>
+    {/if}
+
     <!-- Draggable "Just REAL" with white cloud -->
     <div
       class="draggable absolute z-20 pointer-events-none"
@@ -121,15 +139,15 @@
       </div>
     </div>
 
-    <!-- Draggable "Checked In State" with fluffy cloud -->
+    <!-- Draggable "New State" post check-in -->
     <div
       class="draggable absolute z-20 pointer-events-none"
-      style="left: {nowX * 100}%; top: {nowY * 100}%; transform: translate(-50%, -50%)"
+      style="left: {newX * 100}%; top: {newY * 100}%; transform: translate(-50%, -50%)"
     >
       <div class="fluffy-cloud"></div>
       <div class="relative font-display font-bold text-ink-slate text-center leading-tight">
-        <span class="text-sm">Checked</span><br />
-        <span class="text-lg tracking-wide">In</span>
+        <span class="text-sm">New</span><br />
+        <span class="text-lg tracking-wide">State</span>
       </div>
     </div>
   </div>

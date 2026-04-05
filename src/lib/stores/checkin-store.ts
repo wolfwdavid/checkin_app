@@ -1,12 +1,19 @@
 import { writable } from 'svelte/store';
 import type { StepResponse } from '$lib/db/database';
 
+interface GridPosition {
+  x: number;
+  y: number;
+}
+
 interface CheckInSessionState {
   currentStep: number;
   direction: number;
   responses: Map<string, StepResponse>;
   contentment: number;
   focus: number;
+  nowStatePosition: GridPosition | null;
+  justRealPosition: GridPosition | null;
 }
 
 function createCheckInStore() {
@@ -16,6 +23,8 @@ function createCheckInStore() {
     responses: new Map(),
     contentment: 3,
     focus: 3,
+    nowStatePosition: null,
+    justRealPosition: null,
   });
 
   return {
@@ -36,7 +45,19 @@ function createCheckInStore() {
       }),
     setContentment: (contentment: number, focus: number) =>
       update((s) => ({ ...s, contentment, focus })),
-    reset: () => set({ currentStep: 0, direction: 1, responses: new Map(), contentment: 3, focus: 3 }),
+    setNowStatePosition: (position: GridPosition) =>
+      update((s) => ({ ...s, nowStatePosition: position })),
+    setJustRealPosition: (position: GridPosition) =>
+      update((s) => ({ ...s, justRealPosition: position })),
+    reset: () => set({
+      currentStep: 0,
+      direction: 1,
+      responses: new Map(),
+      contentment: 3,
+      focus: 3,
+      nowStatePosition: null,
+      justRealPosition: null,
+    }),
   };
 }
 

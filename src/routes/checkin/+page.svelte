@@ -65,6 +65,8 @@
   function handleContinue() {
     if (!values) return;
     checkinStore.setContentment(values.contentment, values.focus);
+    checkinStore.setJustRealPosition({ x: realX, y: realY });
+    checkinStore.setNowStatePosition({ x: nowX, y: nowY });
     goto(`${base}/checkin/audio/`);
   }
 </script>
@@ -73,6 +75,12 @@
   <h2 class="font-heading text-xl text-harbor-blue text-center">
     Drag to where you are right now
   </h2>
+
+  <div class="rounded-card bg-white/60 px-4 py-3 text-xs text-ink-slate space-y-1.5 font-body">
+    <p><span class="font-bold">1. Just REAL</span> — Reclaimed Energetic Aligned Life. Your most aligned wish state.</p>
+    <p><span class="font-bold">2. Drop "Now State"</span> — where you are just now.</p>
+    <p class="text-muted-slate italic">After check-in, you'll drop a "New State" to see your shift.</p>
+  </div>
 
   <div
     bind:this={gridEl}
@@ -119,7 +127,7 @@
     >
       <div class="fluffy-cloud"></div>
       <div class="relative font-display font-bold text-ink-slate text-center leading-tight">
-        <span class="text-sm">New</span><br />
+        <span class="text-sm">Now</span><br />
         <span class="text-lg tracking-wide">State</span>
       </div>
     </div>
