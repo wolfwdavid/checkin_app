@@ -1,0 +1,1 @@
+import{C as o,h as u,i,j as a}from"./DimrbxUE.js";import{l as n}from"./Td5NGPFQ.js";function v(s){let r=a(void 0);return o(()=>{const t=n(s).subscribe({next:e=>{u(r,e,!0)},error:e=>{console.error("liveQuery error:",e)}});return()=>t.unsubscribe()}),{get value(){return i(r)}}}export{v as u};

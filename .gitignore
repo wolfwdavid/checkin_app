@@ -10,5 +10,10 @@ vite.config.ts.timestamp-*
 .DS_Store
 .claude/
 # .planning/
-android/
-ios/
+
+# Native build artifacts (track the projects, ignore build output)
+android/app/build/
+android/.gradle/
+android/local.properties
+ios/App/Pods/
+ios/DerivedData/
