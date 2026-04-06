@@ -171,11 +171,13 @@
 
   <!-- Quick-log celebration overlay (D-18) -->
   {#if showCelebration && quote}
-    <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
     <div
       role="dialog"
+      aria-modal="true"
       aria-label="Celebration"
       onclick={dismissCelebration}
+      onkeydown={(e) => { if (e.key === 'Escape') dismissCelebration(); }}
+      tabindex="-1"
       class="fixed inset-0 z-50 flex items-center justify-center bg-ink-slate/40 px-8"
     >
       <div class="rounded-card bg-white p-8 text-center shadow-card">

@@ -26,20 +26,28 @@
   function handleContentClick(e: MouseEvent) {
     e.stopPropagation();
   }
+
+  function handleKeydown(e: KeyboardEvent) {
+    if (e.key === 'Escape') onClose();
+  }
 </script>
 
 {#if isOpen}
-  <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
   <div
+    role="dialog"
+    aria-modal="true"
+    aria-label="Video player"
     class="fixed inset-0 z-50 flex items-center justify-center bg-ink-slate/60 p-4"
     transition:fade={{ duration: 200 }}
     onclick={handleBackdropClick}
+    onkeydown={handleKeydown}
+    tabindex="-1"
   >
-    <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
     <div
       class="relative w-full max-w-lg overflow-hidden rounded-modal bg-white"
       transition:scale={{ duration: 200, start: 0.9 }}
       onclick={handleContentClick}
+      role="document"
     >
       <button
         onclick={onClose}

@@ -23,7 +23,7 @@
 
   onMount(async () => {
     if (navigator.storage?.persist) {
-      navigator.storage.persist();
+      await navigator.storage.persist();
     }
 
     // Native platform setup

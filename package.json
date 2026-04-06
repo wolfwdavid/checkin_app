@@ -24,7 +24,6 @@
     "chart.js": "^4.4.7",
     "date-fns": "^4.1.0",
     "dexie": "^4.3.0",
-    "lite-youtube-embed": "^0.3.3",
     "lucide-svelte": "^0.469.0"
   },
   "devDependencies": {

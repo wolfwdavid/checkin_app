@@ -2,71 +2,35 @@
   import { goto } from '$app/navigation';
   import { base } from '$app/paths';
   import { checkinStore } from '$lib/stores/checkin-store';
+  import EmotionGrid from '$lib/components/checkin/EmotionGrid.svelte';
 
-  let gridEl: HTMLDivElement;
+  let grid: EmotionGrid;
+  let moved = $state(false);
 
-  // Draggable "Just REAL" state
-  let realX = $state(0.7);
-  let realY = $state(0.22);
+  const clouds = [
+    { label: ['Just', 'REAL'] as [string, string], initialX: 0.7, initialY: 0.22, draggable: true },
+    { label: ['Now', 'State'] as [string, string], initialX: 0.3, initialY: 0.75, draggable: true },
+  ];
 
-  // Draggable "Now State" state
-  let nowX = $state(0.3);
-  let nowY = $state(0.75);
-  let nowMoved = $state(false);
-
-  let activeTarget: 'real' | 'now' | null = $state(null);
-
-  // Derive values from "Now State" position
   let values = $derived.by(() => {
-    if (!nowMoved) return null;
-    const focus = Math.round(nowX * 49) + 1;
-    const contentment = Math.round((1 - nowY) * 49) + 1;
+    if (!moved || !grid) return null;
+    const pos = grid.getPosition(1);
+    const focus = Math.round(pos.x * 49) + 1;
+    const contentment = Math.round((1 - pos.y) * 49) + 1;
     return { contentment, focus };
   });
 
-  function handlePointerDown(e: PointerEvent) {
-    const rect = gridEl.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-
-    // Check which element is closer
-    const distReal = Math.hypot(px - realX, py - realY);
-    const distNow = Math.hypot(px - nowX, py - nowY);
-
-    if (distNow < 0.15 && distNow <= distReal) {
-      activeTarget = 'now';
-      gridEl.setPointerCapture(e.pointerId);
-    } else if (distReal < 0.15) {
-      activeTarget = 'real';
-      gridEl.setPointerCapture(e.pointerId);
-    }
-  }
-
-  function handlePointerMove(e: PointerEvent) {
-    if (!activeTarget) return;
-    const rect = gridEl.getBoundingClientRect();
-    const x = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / rect.width));
-    const y = Math.max(0.05, Math.min(0.95, (e.clientY - rect.top) / rect.height));
-
-    if (activeTarget === 'real') {
-      realX = x;
-      realY = y;
-    } else {
-      nowX = x;
-      nowY = y;
-      nowMoved = true;
-    }
-  }
-
-  function handlePointerUp() {
-    activeTarget = null;
+  function handlePositionChange(index: number) {
+    if (index === 1) moved = true;
   }
 
   function handleContinue() {
-    if (!values) return;
+    if (!values || !grid) return;
+    const realPos = grid.getPosition(0);
+    const nowPos = grid.getPosition(1);
     checkinStore.setContentment(values.contentment, values.focus);
-    checkinStore.setJustRealPosition({ x: realX, y: realY });
-    checkinStore.setNowStatePosition({ x: nowX, y: nowY });
+    checkinStore.setJustRealPosition({ x: realPos.x, y: realPos.y });
+    checkinStore.setNowStatePosition({ x: nowPos.x, y: nowPos.y });
     goto(`${base}/checkin/audio/`);
   }
 </script>
@@ -82,56 +46,7 @@
     <p class="text-muted-slate italic">After check-in, you'll drop a "New State" to see your shift.</p>
   </div>
 
-  <div
-    bind:this={gridEl}
-    class="w-full aspect-square rounded-2xl overflow-hidden relative cursor-pointer select-none shadow-lg touch-none"
-    style="background: linear-gradient(160deg, #5a8da6 0%, #3E6178 40%, #345568 70%, #2b4757 100%)"
-    role="button"
-    tabindex="0"
-    onpointerdown={handlePointerDown}
-    onpointermove={handlePointerMove}
-    onpointerup={handlePointerUp}
-    onpointercancel={handlePointerUp}
-  >
-    <!-- UP / DOWN labels -->
-    <span class="absolute top-3 left-1/2 -translate-x-1/2 font-display text-sm font-bold text-white/80">UP</span>
-    <span class="absolute bottom-3 left-1/2 -translate-x-1/2 font-display text-sm font-bold text-white/80">DOWN</span>
-
-    <!-- Axis labels -->
-    <span class="absolute left-6 top-1/2 -translate-y-1/2 font-display text-sm font-bold text-white/80">
-      Muted
-    </span>
-    <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-display text-sm font-bold text-white/80">
-      Regulated
-    </span>
-    <span class="absolute right-6 top-1/2 -translate-y-1/2 font-display text-sm font-bold text-white/80">
-      Loud
-    </span>
-
-    <!-- Draggable "Just REAL" with white cloud -->
-    <div
-      class="draggable absolute z-20 pointer-events-none"
-      style="left: {realX * 100}%; top: {realY * 100}%; transform: translate(-50%, -50%)"
-    >
-      <div class="fluffy-cloud"></div>
-      <div class="relative font-display font-bold text-ink-slate text-center leading-tight">
-        <span class="text-sm">Just</span><br />
-        <span class="text-lg tracking-wide">REAL</span>
-      </div>
-    </div>
-
-    <!-- Draggable "Now State" with fluffy cloud -->
-    <div
-      class="draggable absolute z-20 pointer-events-none"
-      style="left: {nowX * 100}%; top: {nowY * 100}%; transform: translate(-50%, -50%)"
-    >
-      <div class="fluffy-cloud"></div>
-      <div class="relative font-display font-bold text-ink-slate text-center leading-tight">
-        <span class="text-sm">Now</span><br />
-        <span class="text-lg tracking-wide">State</span>
-      </div>
-    </div>
-  </div>
+  <EmotionGrid bind:this={grid} {clouds} onPositionChange={handlePositionChange} />
 
   {#if values}
     <div class="text-center text-sm text-muted-slate">
@@ -147,45 +62,3 @@
     Continue to Check-In
   </button>
 </div>
-
-<style>
-  .draggable {
-    transition: left 0.05s linear, top 0.05s linear;
-  }
-
-  .fluffy-cloud {
-    position: absolute;
-    inset: -42px;
-    pointer-events: none;
-  }
-
-  .fluffy-cloud::before,
-  .fluffy-cloud::after {
-    content: '';
-    position: absolute;
-    border-radius: 50%;
-  }
-
-  .fluffy-cloud::before {
-    inset: 4px;
-    background:
-      radial-gradient(ellipse 70% 55% at 50% 50%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.5) 45%, transparent 70%),
-      radial-gradient(circle 28px at 25% 35%, rgba(255,255,255,0.85) 0%, transparent 65%),
-      radial-gradient(circle 28px at 75% 35%, rgba(255,255,255,0.85) 0%, transparent 65%),
-      radial-gradient(circle 24px at 20% 60%, rgba(255,255,255,0.7) 0%, transparent 60%),
-      radial-gradient(circle 24px at 80% 60%, rgba(255,255,255,0.7) 0%, transparent 60%),
-      radial-gradient(circle 30px at 50% 25%, rgba(255,255,255,0.8) 0%, transparent 60%),
-      radial-gradient(circle 22px at 40% 70%, rgba(255,255,255,0.6) 0%, transparent 55%),
-      radial-gradient(circle 22px at 60% 70%, rgba(255,255,255,0.6) 0%, transparent 55%);
-    filter: blur(3px);
-  }
-
-  .fluffy-cloud::after {
-    inset: -4px;
-    background:
-      radial-gradient(ellipse 80% 65% at 50% 50%, rgba(255,255,255,0.4) 0%, transparent 60%),
-      radial-gradient(circle 34px at 30% 40%, rgba(255,255,255,0.3) 0%, transparent 55%),
-      radial-gradient(circle 34px at 70% 40%, rgba(255,255,255,0.3) 0%, transparent 55%);
-    filter: blur(8px);
-  }
-</style>
